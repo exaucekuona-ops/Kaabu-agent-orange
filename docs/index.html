@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261128-115806">
+<meta name="build" content="20261130-120426">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -2005,7 +2005,7 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     montrerActif();
   }
 
-  function nettoyer(){ stopSonner();
+  function nettoyer(){ stopSonner(); try{ fermerJitsi(); }catch(e){}
     clearTimeout(minuteur); minuteur = null;
     window.cxDur = window.cxAt ? Math.max(1, Math.round((Date.now() - window.cxAt) / 1000)) : 0; window.cxAt = null; clearInterval(tic); tic = null; debutAppel = null; micOff = false;
     if (flux){ flux.getTracks().forEach(function(t){ t.stop(); }); flux = null; }
@@ -2054,34 +2054,60 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     canalA = sb.channel('appel-' + id)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'appels', filter: 'id=eq.' + id }, async function(p){
         var n = p.new;
-        if (n.etat === 'decroche' && n.reponse && role === 'appelant' && pc && !pc.currentRemoteDescription){
+        if (n.etat === 'decroche' && role === 'appelant' && !window.cxAt){
           clearTimeout(minuteur);
-          try{ await pc.setRemoteDescription(n.reponse); }catch(e){}
+          try{ demarrerJitsi(n.offre); }catch(e){ raccrocher('Échec : ' + ((e && e.message) || e)); }
           ecran('Connexion…', [btnTerminer()]);
         }
         if (n.etat === 'fini'){
-          var msg = role === 'appelant' ? ((pc && !pc.currentRemoteDescription) ? 'Appel refusé' : 'Appel terminé') : (pc ? 'Appel terminé' : 'Appel manqué');
+          var msg = role === 'appelant' ? (!window.cxAt ? 'Appel refusé' : 'Appel terminé') : (window.cxAt ? 'Appel terminé' : 'Appel manqué');
           finDistante(msg);
         }
       })
       .subscribe();
   }
 
-  window.appeler = async function(id){
+  /* DEBUT-JITSI */
+  window.ouvrirJitsi = function(room, video){
+    fermerJitsi();
+    var d = document.createElement('div');
+    d.id = 'jitsi-ecran';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#000;display:flex;flex-direction:column';
+    var cfg = '#config.disableDeepLinking=true&config.prejoinConfig.enabled=false' + (video ? '' : '&config.startWithVideoMuted=true');
+    d.innerHTML = '<iframe allow="camera; microphone; fullscreen; display-capture; autoplay" style="flex:1;border:0;width:100%" src="https://meet.jit.si/' + room + cfg + '"></iframe>' +
+      '<button id="jitsi-fin" style="padding:16px;border:0;background:#e53935;color:#fff;font-size:18px">Raccrocher</button>';
+    document.body.appendChild(d);
+    document.getElementById('jitsi-fin').onclick = function(){ raccrocher(); };
+  };
+  window.fermerJitsi = function(){
+    var d = document.getElementById('jitsi-ecran');
+    if (d) d.remove();
+  };
+  window.demarrerJitsi = function(o){
+    if (!o || !o.salle) throw new Error('Salle introuvable');
+    if (!window.cxAt) window.cxAt = Date.now();
+    ouvrirJitsi(o.salle, !!o.video);
+  };
+  /* FIN-JITSI */
+
+  window.appeler = async function(id, type){
     try{
-      if (appelId || pc) return;
-      if (!navigator.mediaDevices || !window.RTCPeerConnection){ alert('Appel non disponible sur cet appareil'); return; }
+      if (appelId) return;
+      if (!type){
+        nomAppel = nomDe(id);
+        ecran('Quel type d’appel ?', [
+          { t: 'Vocal', c: '#00a884', i: 'fa-phone', f: function(){ window.appeler(id, 'vocal'); } },
+          { t: 'Vidéo', c: '#1565c0', i: 'fa-video', f: function(){ window.appeler(id, 'video'); } },
+          { t: 'Annuler', c: '#2a3942', i: 'fa-xmark', f: fermerEcran }
+        ]);
+        return;
+      }
       avId = id;
       nomAppel = nomDe(id);
       role = 'appelant';
+      var salle = 'kaabu-' + Math.random().toString(36).slice(2, 10);
       ecran('Appel en cours…', [btnTerminer('Annuler')]);
-      await preparer();
-      if (role !== 'appelant'){ nettoyer(); return; }
-      var o = await pc.createOffer();
-      await pc.setLocalDescription(o);
-      await attendreIce(pc);
-      if (!pc) return;
-      var r = await sb.from('appels').insert({ de: moi.id, vers: id, etat: 'sonne', offre: pc.localDescription.toJSON() }).select('id').single();
+      var r = await sb.from('appels').insert({ de: moi.id, vers: id, etat: 'sonne', offre: { salle: salle, video: type === 'video' } }).select('id').single();
       if (r.error) throw r.error;
       if (role !== 'appelant'){ sb.from('appels').update({ etat: 'fini' }).eq('id', r.data.id).then(function(){}); return; }
       appelId = r.data.id;
@@ -2100,15 +2126,10 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
       ecran('Connexion…', [btnTerminer()]);
       var r = await sb.from('appels').select('offre').eq('id', id).single();
       if (r.error) throw r.error;
-      await preparer();
       if (appelId !== id){ nettoyer(); return; }
-      await pc.setRemoteDescription(r.data.offre);
-      var a = await pc.createAnswer();
-      await pc.setLocalDescription(a);
-      await attendreIce(pc);
-      if (!pc) return;
-      var u = await sb.from('appels').update({ etat: 'decroche', reponse: pc.localDescription.toJSON() }).eq('id', id);
+      var u = await sb.from('appels').update({ etat: 'decroche' }).eq('id', id);
       if (u.error) throw u.error;
+      demarrerJitsi(r.data.offre);
     }catch(e){
       raccrocher('Échec : ' + ((e && e.message) || e));
     }
@@ -2148,14 +2169,14 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     try{
       for (var i=0; i<40 && !(typeof moi !== 'undefined' && moi && moi.id && typeof nomDe === 'function'); i++) await new Promise(function(r){ setTimeout(r,500); });
       if (typeof moi === 'undefined' || !moi || !moi.id) return;
-      var r = await sb.from('appels').select('id,de,vers,etat,created_at').eq('id', id).single();
+      var r = await sb.from('appels').select('id,de,vers,etat,created_at,offre').eq('id', id).single();
       var n = r.data;
       if (!n || n.etat !== 'sonne' || n.vers !== moi.id) return;
       if (Date.now() - new Date(n.created_at).getTime() > 45000) return;
       if (appelId || pc) return;
       appelId = n.id; role = 'appele'; avId = n.de; nomAppel = nomDe(n.de);
       ecoute(n.id);
-      ecran('Appel vocal entrant', [
+      ecran((n.offre && n.offre.video) ? 'Appel vidéo entrant' : 'Appel vocal entrant', [
         { t: 'Refuser', c: '#e53935', i: 'fa-phone-slash', f: function(){ raccrocher(); } },
         { t: 'Répondre', c: '#00a884', i: 'fa-phone', f: function(){ repondre(); } }
       ]);
@@ -2181,7 +2202,7 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
         nomAppel = nomDe(n.de);
         try{ sonner(); }catch(e){}
         ecoute(n.id);
-        ecran('Appel vocal entrant', [
+        ecran((n.offre && n.offre.video) ? 'Appel vidéo entrant' : 'Appel vocal entrant', [
           { t: 'Refuser', c: '#e53935', i: 'fa-phone-slash', f: function(){ raccrocher(); } },
           { t: 'Répondre', c: '#00a884', i: 'fa-phone', f: function(){ repondre(); } }
         ]);
@@ -2882,6 +2903,369 @@ function ouvrirEpargne(){
   dessiner();
 }
 
+/* DEBUT-GRAND-GRAPHIQUE */
+window.grandGraphique = function(S0){
+  if (window.fermerGrandGraphique) window.fermerGrandGraphique();
+  var VERT = '#00a884', ROUGE = '#f15c6d', GRIS = '#8696a0';
+  var MS_H = 3600000, MS_J = 86400000;
+  var MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var JC = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  function pad(n){ return ('0' + n).slice(-2); }
+  function num(n){ return (Math.round(n * 100) / 100).toLocaleString('fr-FR'); }
+  function mt(n){ return num(n) + (S0.devise === 'CDF' ? ' FC' : ' $'); }
+  function sg(n){ return (n > 0 ? '+' : n < 0 ? '-' : '') + mt(Math.abs(n)); }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fd(t){ var d = new Date(t); return d.getDate() + ' ' + MC[d.getMonth()] + ' ' + d.getFullYear(); }
+  function fh(t){ var d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function fdt(t){ return JC[new Date(t).getDay()] + ' ' + fd(t) + ' · ' + fh(t); }
+
+  /* 1. Données : ton solde après chaque opération, sur une ligne du temps */
+  var tNow = Date.now(), dep = +S0.depart || 0, ev = [];
+  (S0.ops || []).forEach(function(op){
+    var t = new Date(op.d + 'T12:00:00').getTime(), ex = false, m = +op.m || 0;
+    if (typeof op.id === 'number' && ymd(new Date(op.id)) === op.d){ t = op.id; ex = true; }
+    if (isNaN(t)) return;
+    ev.push({ t: t, id: +op.id || 0, v: op.type === 'gain' ? m : -m, m: m, type: op.type, note: op.note || '', ex: ex });
+  });
+  ev.sort(function(a, b){ return a.t - b.t || a.id - b.id; });
+  var run = dep;
+  ev.forEach(function(e){ run += e.v; e.b = run; });
+  var tMin = ev.length ? ev[0].t : tNow - 7 * MS_J;
+  var tLast = Math.max(tNow, ev.length ? ev[ev.length - 1].t : 0);
+  var vs = [[tMin, dep]], cur = dep;
+  ev.forEach(function(e){ vs.push([e.t, cur]); cur = e.b; vs.push([e.t, cur]); });
+  vs.push([tLast, cur]);
+  function bal(t){
+    var lo = 0, hi = ev.length - 1, r = -1, mid;
+    while (lo <= hi){ mid = (lo + hi) >> 1; if (ev[mid].t <= t){ r = mid; lo = mid + 1; } else hi = mid - 1; }
+    return r < 0 ? dep : ev[r].b;
+  }
+
+  /* 2. Fenêtre de temps visible [v0, v1] et limites */
+  var fullSpan = Math.max(tLast - tMin, MS_J);
+  var MINSPAN = 2 * MS_H, MAXSPAN = Math.max(fullSpan * 4, 400 * MS_J);
+  var v0 = 0, v1 = 0, tv0 = 0, tv1 = 0, tw = false, iv = 0;
+  var cy0 = null, cy1 = null, cross = null, dead = false, raf = 0, lastF = Date.now();
+  var PL = 6, PW = 300, ic = '', g = null, vel = 0, lx = 0, lt = 0;
+  function cl(a, b){
+    var sp = b - a, c;
+    if (sp < MINSPAN){ c = (a + b) / 2; a = c - MINSPAN / 2; b = c + MINSPAN / 2; sp = MINSPAN; }
+    if (sp > MAXSPAN){ c = (a + b) / 2; a = c - MAXSPAN / 2; b = c + MAXSPAN / 2; sp = MAXSPAN; }
+    if (b > tLast + sp * 0.5){ b = tLast + sp * 0.5; a = b - sp; }
+    if (a < tMin - sp * 0.5){ a = tMin - sp * 0.5; b = a + sp; }
+    return [a, b];
+  }
+  function init(a, b){ var r = cl(a, b); v0 = tv0 = r[0]; v1 = tv1 = r[1]; }
+  function go(a, b){ var r = cl(a, b); tv0 = r[0]; tv1 = r[1]; tw = true; iv = 0; req(); }
+  function periode(sp){ var e = tLast + sp * 0.06; go(e - sp, e); }
+  function tout(){ var p = fullSpan * 0.06; go(tMin - p, tLast + p); }
+
+  /* 3. Axe du temps : année, mois, jour ou heure selon le zoom */
+  var CAND = [['h', 1, MS_H], ['h', 3, 3 * MS_H], ['h', 6, 6 * MS_H], ['h', 12, 12 * MS_H],
+    ['d', 1, MS_J], ['d', 2, 2 * MS_J], ['d', 5, 5 * MS_J], ['d', 10, 10 * MS_J],
+    ['m', 1, 30.4 * MS_J], ['m', 3, 91 * MS_J], ['m', 6, 182 * MS_J],
+    ['y', 1, 365 * MS_J], ['y', 2, 730 * MS_J], ['y', 5, 1826 * MS_J], ['y', 10, 3652 * MS_J]];
+  function ticksX(pw){
+    var ideal = (v1 - v0) / (pw / 72), c = CAND[CAND.length - 1], i, d, r = [], n = 0;
+    for (i = 0; i < CAND.length; i++){ if (CAND[i][2] >= ideal){ c = CAND[i]; break; } }
+    var u = c[0], k = c[1];
+    if (u === 'h'){
+      d = new Date(v0); d.setMinutes(0, 0, 0); d.setHours(d.getHours() - d.getHours() % k);
+      for (; d.getTime() <= v1 + c[2] && n < 300; d.setHours(d.getHours() + k), n++){
+        r.push(d.getHours() === 0 ? { t: d.getTime(), s: d.getDate() + ' ' + MC[d.getMonth()], M: true } : { t: d.getTime(), s: d.getHours() + 'h' });
+      }
+    } else if (u === 'd'){
+      d = new Date(v0); d.setHours(0, 0, 0, 0);
+      for (; d.getTime() <= v1 + MS_J && n < 400; d.setDate(d.getDate() + 1), n++){
+        if ((d.getDate() - 1) % k === 0){
+          r.push(d.getDate() === 1 ? { t: d.getTime(), s: MC[d.getMonth()] + (d.getMonth() === 0 ? ' ' + d.getFullYear() : ''), M: true } : { t: d.getTime(), s: '' + d.getDate() });
+        }
+      }
+    } else if (u === 'm'){
+      d = new Date(v0); d = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+      for (; d.getTime() <= v1 + 31 * MS_J && n < 400; d = new Date(d.getFullYear(), d.getMonth() + 1, 1), n++){
+        if (d.getMonth() % k === 0) r.push(d.getMonth() === 0 ? { t: d.getTime(), s: '' + d.getFullYear(), M: true } : { t: d.getTime(), s: MC[d.getMonth()] });
+      }
+    } else {
+      d = new Date(new Date(v0).getFullYear() - 1, 0, 1);
+      for (; d.getTime() <= v1 + 366 * MS_J && n < 400; d = new Date(d.getFullYear() + 1, 0, 1), n++){
+        if (d.getFullYear() % k === 0) r.push({ t: d.getTime(), s: '' + d.getFullYear(), M: true });
+      }
+    }
+    return r;
+  }
+
+  /* 4. Échelle verticale : s'adapte à ce qui est visible */
+  function calcY(){
+    var mn = Infinity, mx = -Infinity, i, tEnd = Math.min(v1, tLast);
+    function acc(q){ if (q < mn) mn = q; if (q > mx) mx = q; }
+    if (tEnd >= tMin && v0 <= tLast){
+      acc(bal(Math.max(v0, tMin))); acc(bal(tEnd));
+      for (i = 0; i < vs.length; i++){ if (vs[i][0] >= v0 && vs[i][0] <= v1) acc(vs[i][1]); }
+    } else { acc(bal(v0)); }
+    if (mx === mn){ var q = Math.max(Math.abs(mx) * 0.02, 1); mn -= q; mx += q; }
+    var mg = (mx - mn) * 0.15;
+    return [mn - mg, mx + mg];
+  }
+  function stat(){
+    var a = bal(v0), b = bal(Math.min(v1, tLast)), c = b - a;
+    return { a: a, b: b, chg: Math.abs(c) < 0.005 ? 0 : c };
+  }
+
+  /* 5. L'écran : en-tête, graphique, options */
+  var BS = 'flex:1;text-align:center;padding:10px 0;border-radius:12px;background:#202c33;font-size:.85rem;font-weight:700;cursor:pointer';
+  function bt(a, txt, p){ return '<div data-a="' + a + '"' + (p ? ' data-p="' + a + '"' : '') + ' style="' + BS + '">' + txt + '</div>'; }
+  var o = document.createElement('div');
+  o.id = 'gg-ecran';
+  o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:#0b141a;color:#e9edef;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none';
+  o.innerHTML =
+    '<div style="display:flex;align-items:flex-start;gap:6px;padding:10px 14px 4px">' +
+      '<div data-a="x" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer">←</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-size:.75rem;color:#8696a0">Mon solde</div>' +
+      '<div id="gg-val" style="font-size:1.7rem;font-weight:800;line-height:1.15"></div>' +
+      '<div id="gg-var" style="font-size:.85rem;font-weight:700;min-height:1.1em"></div>' +
+      '<div id="gg-dt" style="font-size:.72rem;color:#8696a0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div>' +
+    '</div>' +
+    '<div style="flex:1;min-height:0;position:relative"><canvas id="gg-cv" style="position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none"></canvas></div>' +
+    '<div style="padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px">' +
+      '<div style="display:flex;gap:6px">' + bt('1', '1J', 1) + bt('7', '7J', 1) + bt('30', '1M', 1) + bt('91', '3M', 1) + bt('365', '1A', 1) + bt('all', 'Tout', 1) + '</div>' +
+      '<div style="display:flex;gap:6px">' + bt('out', '−') + bt('in', '+') + bt('now', 'Aujourd’hui') + '</div>' +
+    '</div>';
+  document.body.appendChild(o);
+  var cv = o.querySelector('#gg-cv'), ctx = cv.getContext('2d');
+  var eV = o.querySelector('#gg-val'), eR = o.querySelector('#gg-var'), eD = o.querySelector('#gg-dt');
+  function setInfo(val, vr, col, dt){
+    var k = val + '|' + vr + '|' + col + '|' + dt;
+    if (k === ic) return;
+    ic = k; eV.textContent = mt(val); eR.textContent = vr; eR.style.color = col; eD.textContent = dt;
+  }
+  function mark(a){
+    var bs = o.querySelectorAll('[data-p]'), i, on;
+    for (i = 0; i < bs.length; i++){ on = bs[i].getAttribute('data-p') === a; bs[i].style.background = on ? VERT : '#202c33'; bs[i].style.color = on ? '#06130f' : '#e9edef'; }
+  }
+
+  /* 6. Le dessin */
+  function draw(){
+    var W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H || cy0 === null) return;
+    var dpr = window.devicePixelRatio || 1;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var L = 6, R = 68, T = 14, B = 28, pw = W - L - R, ph = H - T - B, span = v1 - v0, i, j, x, y;
+    PL = L; PW = pw;
+    if (pw < 60 || ph < 60) return;
+    function X(t){ return L + (t - v0) / span * pw; }
+    function Y(q){ return T + (1 - (q - cy0) / (cy1 - cy0)) * ph; }
+    var st = stat(), cf = st.chg > 0 ? VERT : st.chg < 0 ? ROUGE : GRIS;
+    ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
+    var tk = ticksX(pw);
+    for (i = 0; i < tk.length; i++){
+      x = X(tk[i].t);
+      if (x < L || x > L + pw) continue;
+      ctx.strokeStyle = tk[i].M ? '#26343c' : '#18242b';
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+      if (x < L + 14 || x > L + pw - 6) continue;
+      ctx.fillStyle = tk[i].M ? '#e9edef' : GRIS;
+      ctx.font = (tk[i].M ? '700 ' : '') + '11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(tk[i].s, x, H - 9);
+    }
+    var brut = (cy1 - cy0) / 5;
+    if (brut > 0){
+      var p10 = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10)), fq = brut / p10;
+      var pas = (fq <= 1 ? 1 : fq <= 2 ? 2 : fq <= 5 ? 5 : 10) * p10;
+      ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
+      for (var v = Math.ceil(cy0 / pas) * pas, n2 = 0; v <= cy1 && n2 < 30; v += pas, n2++){
+        y = Y(v);
+        ctx.strokeStyle = '#18242b'; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+        ctx.fillStyle = GRIS; ctx.fillText(num(v), L + pw + 6, y + 4);
+      }
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+    var gr = ctx.createLinearGradient(0, T, 0, T + ph);
+    gr.addColorStop(0, cf === VERT ? 'rgba(0,168,132,.34)' : cf === ROUGE ? 'rgba(241,92,109,.34)' : 'rgba(134,150,160,.26)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.beginPath();
+    for (i = 0; i < vs.length; i++){ x = X(vs[i][0]); y = Y(vs[i][1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.lineTo(X(vs[vs.length - 1][0]), T + ph); ctx.lineTo(X(vs[0][0]), T + ph); ctx.closePath();
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.beginPath();
+    for (i = 0; i < vs.length; i++){ x = X(vs[i][0]); y = Y(vs[i][1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = cf; ctx.stroke();
+    var vis = [];
+    for (j = 0; j < ev.length; j++){ if (ev[j].t >= v0 && ev[j].t <= v1) vis.push(ev[j]); }
+    if (vis.length <= 90){
+      for (j = 0; j < vis.length; j++){
+        ctx.beginPath(); ctx.arc(X(vis[j].t), Y(vis[j].b), 3.4, 0, 6.2832);
+        ctx.fillStyle = vis[j].v >= 0 ? VERT : ROUGE; ctx.fill();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = '#0b141a'; ctx.stroke();
+      }
+    }
+    if (vis.length > 1){
+      var hi = vis[0], lo = vis[0], base = bal(Math.max(v0, tMin));
+      for (j = 1; j < vis.length; j++){ if (vis[j].b > hi.b) hi = vis[j]; if (vis[j].b < lo.b) lo = vis[j]; }
+      ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      if (hi.b > base){ ctx.fillStyle = VERT; ctx.fillText('Pic (Hausse)', Math.max(L + 44, Math.min(L + pw - 44, X(hi.t))), Y(hi.b) - 12); }
+      if (lo.b < base){ ctx.fillStyle = ROUGE; ctx.fillText('Creux (Baisse)', Math.max(L + 44, Math.min(L + pw - 44, X(lo.t))), Y(lo.b) + 20); }
+    }
+    var tEnd = Math.min(v1, tLast), last = bal(tEnd), yl = Y(last);
+    if (tEnd >= tMin){
+      ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeStyle = cf; ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.moveTo(Math.max(L, X(tEnd)), yl); ctx.lineTo(L + pw, yl); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    if (tEnd >= tMin){
+      var ty = Math.max(T + 10, Math.min(T + ph - 10, yl));
+      ctx.fillStyle = cf; ctx.fillRect(L + pw + 3, ty - 10, R - 6, 20);
+      ctx.fillStyle = '#fff'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(num(last), L + pw + 3 + (R - 6) / 2, ty + 4);
+    }
+    if (!ev.length){ ctx.fillStyle = GRIS; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Aucune opération pour le moment', L + pw / 2, T + ph / 2); }
+    if (cross){
+      x = X(cross.t);
+      if (x >= L && x <= L + pw){
+        y = Y(cross.y);
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeStyle = '#aebac1';
+        ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.2832); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = cf; ctx.stroke();
+        ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#e9edef'; ctx.fillRect(L + pw + 3, y - 10, R - 6, 20);
+        ctx.fillStyle = '#0b141a'; ctx.fillText(num(cross.y), L + pw + 3 + (R - 6) / 2, y + 4);
+        var cd = new Date(cross.t), dl = cd.getDate() + ' ' + MC[cd.getMonth()] + ((cross.e && !cross.e.ex) ? '' : ' ' + fh(cross.t));
+        var dw = ctx.measureText(dl).width + 14, dx = Math.max(L, Math.min(L + pw - dw, x - dw / 2));
+        ctx.fillStyle = '#e9edef'; ctx.fillRect(dx, H - B + 4, dw, 20);
+        ctx.fillStyle = '#0b141a'; ctx.fillText(dl, dx + dw / 2, H - B + 18);
+      }
+    }
+    if (cross){
+      setInfo(cross.y, cross.e ? (cross.e.type === 'gain' ? 'Gain ' : 'Perte ') + mt(cross.e.m) + (cross.e.note ? ' · ' + cross.e.note : '') : '', cross.e ? (cross.e.v >= 0 ? VERT : ROUGE) : GRIS, (cross.e && !cross.e.ex) ? fd(cross.t) : fdt(cross.t));
+    } else {
+      var pc = st.a ? st.chg / Math.abs(st.a) * 100 : 0;
+      setInfo(st.b, (st.chg > 0 ? '▲ ' : st.chg < 0 ? '▼ ' : '') + sg(st.chg) + (st.a && st.chg ? ' (' + (pc > 0 ? '+' : '-') + num(Math.abs(pc)) + ' %)' : ''), cf, fd(v0) + ' → ' + fd(v1));
+    }
+  }
+
+  /* 7. Animation : inertie, transitions douces, échelle verticale douce */
+  function req(){ if (!raf && !dead) raf = requestAnimationFrame(frame); }
+  function frame(){
+    raf = 0;
+    if (dead) return;
+    var now = Date.now(), dt = Math.min(60, Math.max(1, now - lastF)), again = false, r;
+    lastF = now;
+    if (iv){
+      var sh = -iv * dt / PW * (v1 - v0), n0 = v0 + sh, n1 = v1 + sh;
+      r = cl(n0, n1);
+      if (Math.abs(r[0] - n0) > 1) iv = 0;
+      v0 = r[0]; v1 = r[1];
+      iv *= Math.pow(0.95, dt / 16);
+      if (Math.abs(iv) < 0.03) iv = 0; else again = true;
+    }
+    if (tw){
+      var k = 1 - Math.exp(-dt / 80), spt = tv1 - tv0;
+      v0 += (tv0 - v0) * k; v1 += (tv1 - v1) * k;
+      if (Math.abs(tv0 - v0) < spt * 0.0008 && Math.abs(tv1 - v1) < spt * 0.0008){ v0 = tv0; v1 = tv1; tw = false; } else again = true;
+    }
+    var yy = calcY();
+    if (cy0 === null){ cy0 = yy[0]; cy1 = yy[1]; }
+    else {
+      var ky = 1 - Math.exp(-dt / 70), hh = yy[1] - yy[0];
+      cy0 += (yy[0] - cy0) * ky; cy1 += (yy[1] - cy1) * ky;
+      if (Math.abs(yy[0] - cy0) > hh * 0.002 || Math.abs(yy[1] - cy1) > hh * 0.002) again = true; else { cy0 = yy[0]; cy1 = yy[1]; }
+    }
+    draw();
+    if (again) req();
+  }
+
+  /* 8. Les doigts : 1 doigt = déplacer, 2 doigts = zoomer, appui = réticule */
+  function rx(c){ return c - cv.getBoundingClientRect().left; }
+  function tap(c){
+    var x = rx(c), span = v1 - v0, i, t, best = null, bd = 22, dd;
+    function X(q){ return PL + (q - v0) / span * PW; }
+    if (cross && Math.abs(X(cross.t) - x) < 22){ cross = null; req(); return; }
+    for (i = 0; i < ev.length; i++){ dd = Math.abs(X(ev[i].t) - x); if (dd <= bd){ bd = dd; best = ev[i]; } }
+    if (best) cross = { t: best.t, y: best.b, e: best };
+    else { t = Math.max(tMin, Math.min(tLast, v0 + (x - PL) / PW * span)); cross = { t: t, y: bal(t), e: null }; }
+    req();
+  }
+  cv.addEventListener('touchstart', function(e){
+    e.preventDefault(); iv = 0; tw = false; vel = 0;
+    if (e.touches.length >= 2){
+      var a = e.touches[0], b = e.touches[1], c = rx((a.clientX + b.clientX) / 2);
+      g = { m: 'pinch', d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, sp: v1 - v0, tc: v0 + (c - PL) / PW * (v1 - v0) };
+    } else {
+      var f = e.touches[0];
+      g = { m: 'pan', x: f.clientX, x0: f.clientX, a: v0, b: v1, tm: Date.now(), mv: false };
+      lx = f.clientX; lt = Date.now();
+    }
+    mark(null); req();
+  }, { passive: false });
+  cv.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    if (!g) return;
+    var r;
+    if (g.m === 'pinch' && e.touches.length >= 2){
+      var a = e.touches[0], b = e.touches[1];
+      var d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, c = rx((a.clientX + b.clientX) / 2);
+      var sp = g.sp * g.d / d, n0 = g.tc - (c - PL) / PW * sp;
+      r = cl(n0, n0 + sp); v0 = r[0]; v1 = r[1];
+    } else if (g.m === 'pan' && e.touches.length === 1){
+      var f = e.touches[0], dx = f.clientX - g.x, spn = g.b - g.a, now = Date.now(), dtm = now - lt;
+      if (Math.abs(f.clientX - g.x0) > 8) g.mv = true;
+      r = cl(g.a - dx / PW * spn, g.b - dx / PW * spn); v0 = r[0]; v1 = r[1];
+      if (dtm > 0){ vel = 0.7 * vel + 0.3 * ((f.clientX - lx) / dtm); lx = f.clientX; lt = now; }
+    }
+    req();
+  }, { passive: false });
+  cv.addEventListener('touchend', function(e){
+    e.preventDefault();
+    if (e.touches.length === 1){
+      var f = e.touches[0];
+      g = { m: 'pan', x: f.clientX, x0: f.clientX, a: v0, b: v1, tm: Date.now(), mv: true };
+      lx = f.clientX; lt = Date.now(); vel = 0;
+      return;
+    }
+    if (e.touches.length === 0 && g){
+      if (g.m === 'pan' && !g.mv && Date.now() - g.tm < 400){ tap(g.x0); }
+      else if (g.m === 'pan' && Math.abs(vel) > 0.05 && Date.now() - lt < 80){ iv = vel; req(); }
+      g = null;
+    }
+  }, { passive: false });
+  cv.addEventListener('touchcancel', function(){ g = null; }, { passive: false });
+
+  /* 9. Les boutons autour */
+  o.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!b) return;
+    var a = b.getAttribute('data-a'), c = (v0 + v1) / 2, sp = v1 - v0, e1;
+    if (a === 'x'){ fermer(); return; }
+    if (a === 'in'){ go(c - sp / 3.2, c + sp / 3.2); mark(null); }
+    else if (a === 'out'){ go(c - sp * 0.8, c + sp * 0.8); mark(null); }
+    else if (a === 'now'){ e1 = tLast + sp * 0.06; go(e1 - sp, e1); mark(null); }
+    else if (a === 'all'){ tout(); mark('all'); }
+    else { periode(+a * MS_J); mark(a); }
+  });
+  function onR(){ req(); }
+  function fermer(){
+    dead = true;
+    if (raf) cancelAnimationFrame(raf);
+    window.removeEventListener('resize', onR);
+    window.fermerGrandGraphique = null;
+    o.remove();
+  }
+  window.addEventListener('resize', onR);
+  window.fermerGrandGraphique = fermer;
+
+  /* 10. Départ : tout voir si l'historique est court, sinon le dernier mois */
+  if (fullSpan <= 40 * MS_J){ init(tMin - fullSpan * 0.06, tLast + fullSpan * 0.06); mark('all'); }
+  else { var s1 = 30 * MS_J, e0 = tLast + s1 * 0.06; init(e0 - s1, e0); mark('30'); }
+  req();
+};
+/* FIN-GRAND-GRAPHIQUE */
+
 function ouvrirSuivi(){
   var CLE = 'kc_suivi', VERT = '#00a884', ROUGE = '#f15c6d', GRIS = '#8696a0';
   var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2929,14 +3313,14 @@ function ouvrirSuivi(){
       if (actif[d]) {
         if (jr[d] > 0) gagn++;
         if (jr[d] < 0) perd++;
-        if (!meil || jr[d] > meil.v) meil = { d: d, v: jr[d] };
-        if (!pire || jr[d] < pire.v) pire = { d: d, v: jr[d] };
+        if (jr[d] > 0 && (!meil || jr[d] > meil.v)) meil = { d: d, v: jr[d] };
+        if (jr[d] < 0 && (!pire || jr[d] < pire.v)) pire = { d: d, v: jr[d] };
       }
     }
     return { k: k, nb: nb, g: g, pe: pe, net: g - pe, debut: debut, pts: pts, gagn: gagn, perd: perd, meil: meil, pire: pire, nbOps: nbOps };
   }
 
-  var zoomPas = 56;
+  var zoomPas = 56, suTout = false;
   var visK = "", visD0 = 0, visD1 = 0;
   function courbe(st){
     var H = 230, AX = 56, PAS = zoomPas, RAMPE = 0.6, top = 30, bas = 40, i, v, op, it, dt, fr;
@@ -3071,14 +3455,20 @@ function ouvrirSuivi(){
     h = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="su-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i><span style="flex:1">Suivi</span><span id="su-dev" style="font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:20px;background:#202c33;cursor:pointer">' + S.devise + '</span></div>';
     h += '<div id="su-corps" style="flex:1;overflow:auto;padding:14px 16px">';
     h += '<div style="' + CARTE + '"><div style="' + PETIT + '">Mon solde (tous mes biens)</div><div style="font-size:2rem;font-weight:800;margin:4px 0">' + mt(solde) + '</div><div style="font-weight:700;color:' + coul(st.net) + '">' + (st.net > 0 ? '▲ ' : st.net < 0 ? '▼ ' : '') + sg(st.net) + pct + ' <span style="font-weight:400;color:#8696a0">en ' + MOIS[+mc.slice(5, 7) - 1] + '</span></div><div id="su-solde" style="margin-top:12px;display:inline-block;padding:9px 14px;border-radius:12px;background:#202c33;font-size:.9rem;cursor:pointer">✏️ Écrire mon solde du jour</div><div id="su-calc" style="margin-top:12px;margin-left:8px;display:inline-block;padding:9px 14px;border-radius:12px;background:#202c33;font-size:.9rem;cursor:pointer">🧮 Calculer</div></div>';
-    h += '<div style="' + CARTE + '"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><i id="su-prec" class="fa-solid fa-chevron-left" style="padding:6px 12px;cursor:pointer"></i><b style="text-transform:capitalize">' + nomMois(mc) + '</b><i id="su-suiv" class="fa-solid fa-chevron-right" style="padding:6px 12px;cursor:pointer"></i></div>' + courbe(st);
-    h += '<div style="text-align:center;font-weight:700;margin-top:8px;color:' + (st.nbOps ? coul(st.net) : GRIS) + '">' + (!st.nbOps ? 'Ajoute ton premier gain ou ta première perte' : st.net > 0 ? '📈 Ça monte : tu es en gain ce mois-ci' : st.net < 0 ? '📉 Ça baisse : tu es en perte ce mois-ci' : '➖ Équilibre : ni gain ni perte') + '</div></div>';
+    h += '<div style="' + CARTE + '"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><i id="su-prec" class="fa-solid fa-chevron-left" style="padding:6px 12px;cursor:pointer"></i><b style="text-transform:capitalize">' + nomMois(mc) + '</b><i id="su-suiv" class="fa-solid fa-chevron-right" style="padding:6px 12px;cursor:pointer"></i></div>' + courbe(st) + '<div style="text-align:center;font-size:.72rem;color:#8696a0;margin-top:4px">⤢ Appuie sur le graphique pour l’agrandir</div>';
+    h += '<div style="text-align:center;font-size:.82rem;font-weight:600;margin-top:6px;color:' + (st.nbOps ? coul(st.net) : GRIS) + '">' + (!st.nbOps ? 'Ajoute ton premier gain ou ta première perte' : st.net > 0 ? '📈 Ça monte : tu es en gain ce mois-ci' : st.net < 0 ? '📉 Ça baisse : tu es en perte ce mois-ci' : '➖ Équilibre : ni gain ni perte') + '</div></div>';
     var act = st.gagn + st.perd;
-    h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">';
-    var cases = [['Gains', mt(st.g), VERT], ['Pertes', mt(st.pe), ROUGE], ['Résultat', sg(st.net), coul(st.net)], ['Jours gagnants', st.gagn + ' / ' + act, '#e9edef']];
-    for (i = 0; i < cases.length; i++) h += '<div style="background:#111b21;border:1px solid #202c33;border-radius:14px;padding:12px"><div style="' + PETIT + '">' + cases[i][0] + '</div><div style="font-size:1.1rem;font-weight:700;color:' + cases[i][2] + '">' + cases[i][1] + '</div></div>';
+    var kpi = function(t, v, c){ return '<div style="flex:1;min-width:0;text-align:center"><div style="' + PETIT + '">' + t + '</div><div style="font-weight:700;font-size:.95rem;white-space:nowrap;color:' + c + '">' + v + '</div></div>'; };
+    h += '<div style="' + CARTE + ';padding:14px"><div style="display:flex;gap:6px">' + kpi('Gains', mt(st.g), VERT) + kpi('Pertes', mt(st.pe), ROUGE) + kpi('Résultat', sg(st.net), coul(st.net)) + '</div>';
+    if (act){
+      h += '<div id="su-det-b" style="text-align:center;margin-top:12px;font-size:.78rem;color:#8696a0;cursor:pointer">Détails ▾</div>';
+      h += '<div id="su-det" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #1a252c;font-size:.88rem;line-height:1.8;color:#aebac1">';
+      h += '<div>Jours gagnants : <b style="color:#e9edef">' + st.gagn + ' / ' + act + '</b></div>';
+      if (st.meil) h += '<div>Meilleur jour : <b style="color:#e9edef">' + pad(st.meil.d) + '/' + mc.slice(5, 7) + '</b> <span style="color:' + coul(st.meil.v) + '">' + sg(st.meil.v) + '</span></div>';
+      if (st.pire) h += '<div>Pire jour : <b style="color:#e9edef">' + pad(st.pire.d) + '/' + mc.slice(5, 7) + '</b> <span style="color:' + coul(st.pire.v) + '">' + sg(st.pire.v) + '</span></div>';
+      h += '<div>Moyenne par jour actif : <b style="color:' + coul(st.net / act) + '">' + sg(st.net / act) + '</b></div></div>';
+    }
     h += '</div>';
-    if (st.meil) h += '<div style="' + CARTE + ';font-size:.9rem;line-height:1.7"><div>🏆 Meilleur jour : <b>' + pad(st.meil.d) + '/' + mc.slice(5, 7) + '</b> <span style="color:' + coul(st.meil.v) + '">' + sg(st.meil.v) + '</span></div><div>⚠️ Pire jour : <b>' + pad(st.pire.d) + '/' + mc.slice(5, 7) + '</b> <span style="color:' + coul(st.pire.v) + '">' + sg(st.pire.v) + '</span></div><div>📊 Moyenne par jour actif : <b style="color:' + coul(st.net / act) + '">' + sg(st.net / act) + '</b></div></div>';
     var obj = S.objectifs[mc];
     if (obj) {
       var p = Math.max(0, Math.min(100, st.net / obj * 100));
@@ -3093,7 +3483,8 @@ function ouvrirSuivi(){
       h += '<div style="font-weight:700;margin:4px 0 8px">Jour par jour</div><div style="' + CARTE + ';padding:6px 14px">';
       var jc = '';
       for (i = 0; i < lst.length; i++) {
-        var op = lst[i];
+        if (i >= 8 && !suTout && lst.length > 9){ h += '<div id="su-voir" style="text-align:center;padding:12px 0 4px;font-size:.85rem;color:#00a884;cursor:pointer;border-top:1px solid #1a252c">Voir tout (' + lst.length + ' opérations)</div>'; break; }
+      var op = lst[i];
         if (op.d !== jc) {
           jc = op.d;
           var tj = 0;
@@ -3109,9 +3500,9 @@ function ouvrirSuivi(){
     for (i = 0; i < S.ops.length; i++) { cles[S.ops[i].d.slice(0, 7)] = 1; tout += net(S.ops[i]); }
     var ks = Object.keys(cles).sort().reverse(), ms = [], gm = 1;
     for (i = 0; i < ks.length; i++) { var sm = statsMois(ks[i]); ms.push(sm); if (Math.abs(sm.net) > gm) gm = Math.abs(sm.net); }
-    h += '<div style="font-weight:700;margin:4px 0 8px">Tous les mois</div><div style="' + CARTE + ';padding:6px 14px">';
+    if (ms.length > 1){ h += '<div style="font-weight:700;margin:4px 0 8px">Tous les mois</div><div style="' + CARTE + ';padding:6px 14px">';
     for (i = 0; i < ms.length; i++) h += '<div class="su-mois" data-k="' + ms[i].k + '" style="padding:10px 0;' + (i ? 'border-top:1px solid #1a252c;' : '') + 'cursor:pointer"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span style="text-transform:capitalize">' + nomMois(ms[i].k) + '</span><b style="color:' + coul(ms[i].net) + '">' + sg(ms[i].net) + '</b></div><div style="height:5px;border-radius:3px;background:#202c33;margin-top:6px;overflow:hidden"><div style="height:100%;width:' + Math.round(Math.abs(ms[i].net) / gm * 100) + '%;background:' + coul(ms[i].net) + '"></div></div></div>';
-    h += '<div style="display:flex;justify-content:space-between;padding:10px 0 6px;border-top:1px solid #202c33;font-weight:700"><span>Total depuis le début</span><span style="color:' + coul(tout) + '">' + sg(tout) + '</span></div></div>';
+    h += '<div style="display:flex;justify-content:space-between;padding:10px 0 6px;border-top:1px solid #202c33;font-weight:700"><span>Total depuis le début</span><span style="color:' + coul(tout) + '">' + sg(tout) + '</span></div></div>'; }
     h += '</div>';
     
     o.innerHTML = h;
@@ -3166,6 +3557,7 @@ function ouvrirSuivi(){
       });
       fmaj();
     }
+    if (fsc && fsc.parentNode) fsc.parentNode.addEventListener('click', function(){ if (window.grandGraphique) window.grandGraphique(S); });
     var zsc = o.querySelector('#su-scroll');
     if (zsc) {
       var zd0 = 0, zdn = 0, zp0 = zoomPas, zcx = 0;
@@ -3190,6 +3582,8 @@ function ouvrirSuivi(){
         }, 0);
       });
     }
+    var suDetB = o.querySelector('#su-det-b'); if (suDetB) suDetB.onclick = function(){ var dd = o.querySelector('#su-det'); if (!dd) return; var ouv = dd.style.display === 'none'; dd.style.display = ouv ? 'block' : 'none'; suDetB.textContent = ouv ? 'Masquer ▴' : 'Détails ▾'; };
+    var suVoir = o.querySelector('#su-voir'); if (suVoir) suVoir.onclick = function(){ suTout = true; dessiner(); };
     o.querySelector('#su-calc').onclick = function(){
       feuille('🧮 Calculer mon solde', [
         { label: 'Cash (argent en main)', mode: 'decimal', val: '' },
