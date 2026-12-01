@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261130-120426">
+<meta name="build" content="20261201-145816">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -2935,6 +2935,7 @@ window.grandGraphique = function(S0){
   var vs = [[tMin, dep]], cur = dep;
   ev.forEach(function(e){ vs.push([e.t, cur]); cur = e.b; vs.push([e.t, cur]); });
   vs.push([tLast, cur]);
+  var vd = [[tMin, dep]]; ev.forEach(function(e){ vd.push([e.t, e.b]); }); vd.push([tLast, cur]);
   function bal(t){
     var lo = 0, hi = ev.length - 1, r = -1, mid;
     while (lo <= hi){ mid = (lo + hi) >> 1; if (ev[mid].t <= t){ r = mid; lo = mid + 1; } else hi = mid - 1; }
@@ -3087,11 +3088,11 @@ window.grandGraphique = function(S0){
     gr.addColorStop(0, cf === VERT ? 'rgba(0,168,132,.34)' : cf === ROUGE ? 'rgba(241,92,109,.34)' : 'rgba(134,150,160,.26)');
     gr.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.beginPath();
-    for (i = 0; i < vs.length; i++){ x = X(vs[i][0]); y = Y(vs[i][1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    var px = 0, py = 0; for (i = 0; i < vd.length; i++){ x = X(vd[i][0]); y = Y(vd[i][1]); if (i) ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y); else ctx.moveTo(x, y); px = x; py = y; }
     ctx.lineTo(X(vs[vs.length - 1][0]), T + ph); ctx.lineTo(X(vs[0][0]), T + ph); ctx.closePath();
     ctx.fillStyle = gr; ctx.fill();
     ctx.beginPath();
-    for (i = 0; i < vs.length; i++){ x = X(vs[i][0]); y = Y(vs[i][1]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    var px = 0, py = 0; for (i = 0; i < vd.length; i++){ x = X(vd[i][0]); y = Y(vd[i][1]); if (i) ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y); else ctx.moveTo(x, y); px = x; py = y; }
     ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = cf; ctx.stroke();
     var vis = [];
     for (j = 0; j < ev.length; j++){ if (ev[j].t >= v0 && ev[j].t <= v1) vis.push(ev[j]); }
