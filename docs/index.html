@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261201-152043">
+<meta name="build" content="20261202-084804">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -3349,7 +3349,7 @@ function ouvrirSuivi(){
     var mn = st.debut, mx = st.debut;
     for (i = 0; i < P.length; i++) { if (P[i].y < mn) mn = P[i].y; if (P[i].y > mx) mx = P[i].y; }
     if (visK === st.k) { var yv = P[0].y; for (i = 0; i < P.length; i++) if (P[i].x <= visD0) yv = P[i].y; mn = mx = yv; for (i = 0; i < P.length; i++) { if (P[i].x < visD0 || P[i].x > visD1) continue; if (P[i].y < mn) mn = P[i].y; if (P[i].y > mx) mx = P[i].y; } }
-    if (mx === mn) { mx += 1; mn -= 1; }
+    var mnO = mn, bigP = Math.max(Math.abs(mx), Math.abs(mn)), spanP = Math.max(bigP * 0.1, S.devise === "CDF" ? 30000 : 10); if (mx - mn < spanP) { var midP = (mx + mn) / 2; mn = midP - spanP / 2; mx = midP + spanP / 2; if (mnO >= 0 && mn < 0) { mx -= mn; mn = 0; } }
     var marge = (mx - mn) * 0.15;
     mn -= marge; mx += marge;
     var brut = (mx - mn) / 5, p10 = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10)), fq = brut / p10;
