@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261202-101947">
+<meta name="build" content="20261202-103548">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -5816,27 +5816,23 @@ function majCoche(id){
 })();
 /* DEBUT-OUVERTURE-CALME */
 (function(){
-  var oc = ouvrirPrive, iv = null;
-  var st = document.createElement('style');
-  st.textContent = '#prive-zone.kc-calme > *{visibility:hidden}';
-  document.head.appendChild(st);
+  var oc = ouvrirPrive, raf = 0, touche = false;
+  var zz = document.getElementById('prive-zone');
+  if (zz) ['touchstart', 'wheel'].forEach(function(e){
+    zz.addEventListener(e, function(){ touche = true; }, { passive: true });
+  });
   ouvrirPrive = function(id){
     var z = document.getElementById('prive-zone');
     var r = oc.apply(this, arguments);
     if (!z) return r;
-    clearInterval(iv);
-    z.classList.add('kc-calme');
-    var t0 = Date.now(), h0 = -1, stable = 0;
-    iv = setInterval(function(){
-      var h = z.scrollHeight;
-      stable = (h === h0 && z.children.length > 0) ? stable + 1 : 0;
-      h0 = h;
-      if (stable >= 3 || Date.now() - t0 > 700) {
-        clearInterval(iv);
-        z.scrollTop = z.scrollHeight;
-        z.classList.remove('kc-calme');
-      }
-    }, 60);
+    cancelAnimationFrame(raf);
+    touche = false;
+    var t0 = Date.now();
+    (function pas(){
+      if (touche || Date.now() - t0 > 900 || !z.isConnected) return;
+      z.scrollTop = z.scrollHeight;
+      raf = requestAnimationFrame(pas);
+    })();
     return r;
   };
 })();
