@@ -3076,7 +3076,7 @@ window.grandGraphique = function(S0){
       var p10 = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10)), fq = brut / p10;
       var pas = (fq <= 1 ? 1 : fq <= 2 ? 2 : fq <= 5 ? 5 : 10) * p10;
       ctx.textAlign = 'left'; ctx.font = '11px sans-serif';
-      for (var v = Math.ceil(cy0 / pas) * pas, n2 = 0; v <= cy1 && n2 < 30; v += pas, n2++){
+      for (var v = Math.ceil(cy0 / pas) * pas + 0, n2 = 0; v <= cy1 && n2 < 30; v += pas, n2++){
         y = Y(v);
         ctx.strokeStyle = '#18242b'; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
         ctx.fillStyle = GRIS; ctx.fillText(num(v), L + pw + 6, y + 4);
