@@ -462,7 +462,31 @@ phMaj();
         const p = o.dataset.dial === '243' ? (/^[89][0-9]{8}$/.test(brut) ? '+243' + brut : null) : (/^[1-9][0-9]{7,14}$/.test(o.dataset.dial + brut) ? '+' + o.dataset.dial + brut : null);
         if(!p){ err.textContent = o.dataset.dial === '243' ? 'Numéro invalide. 9 chiffres commençant par 8 ou 9 (ex. 812345678)' : 'Numéro invalide. Vérifie le pays et ton numéro.'; return; }
         err.textContent = '';
-        const { data: rep, error } = await sb.rpc('enregistrer_telephone', { p_phone: p });
+        
+	const bouton = o.querySelector('#phok');
+	const texteOrigine = bouton.innerHTML;
+	bouton.disabled = true;
+	bouton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Vérification du numéro...';
+	try{
+		const SMS = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AndroidSmsRetriever;
+		if(SMS){
+			const hint = await SMS.requestPhoneNumber();
+			const simNum = (hint.phoneNumber || '').replace(/\D/g,'');
+			const saisi = p.replace(/\D/g,'');
+			const correspond = simNum && (simNum.endsWith(saisi) || saisi.endsWith(simNum));
+			if(!correspond){
+				err.textContent = "Ce numéro ne correspond pas à la carte SIM de ce téléphone.";
+				bouton.disabled = false; bouton.innerHTML = texteOrigine;
+				return;
+			}
+		}
+	}catch(e){
+		err.textContent = "Vérification impossible. Réessaie.";
+		bouton.disabled = false; bouton.innerHTML = texteOrigine;
+		return;
+	}
+	bouton.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Enregistrement...';
+	const { data: rep, error } = await sb.rpc('enregistrer_telephone', { p_phone: p });
         if(error || rep !== 'ok'){
           err.textContent = rep === 'deja_utilise' ? 'Ce numéro est déjà utilisé par un autre compte.'
             : rep === 'invalide' ? 'Numéro invalide. Format : +243812345678'

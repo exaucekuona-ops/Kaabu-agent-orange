@@ -21,6 +21,7 @@
     "@capacitor/push-notifications": "^8.1.2",
     "@capacitor/share": "^8.0.3",
     "@capawesome-team/capacitor-file-opener": "^8.0.5",
+    "@capawesome/capacitor-android-sms-retriever": "^0.1.2",
     "@capgo/capacitor-share-target": "^8.0.59",
     "@supabase/supabase-js": "^2.112.2",
     "dotenv": "^17.4.2",
