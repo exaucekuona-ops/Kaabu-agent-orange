@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261202-103548">
+<meta name="build" content="20261203-232005">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -175,27 +175,21 @@ try { if (localStorage.getItem("kc_deja_ouvert")) finChargement(); } catch (e) {
 #login input:focus{border-color:#34d399!important;box-shadow:0 0 0 3px rgba(52,211,153,.22)}
 #login button:active{transform:scale(.98)}
 </style>
-<div style="position:absolute;top:-60px;left:-70px;width:240px;height:240px;border-radius:50%;background:rgba(16,185,129,.22);filter:blur(60px);animation:kcaFond 9s ease-in-out infinite;pointer-events:none"></div>
-<div style="position:absolute;top:38%;right:-80px;width:200px;height:200px;border-radius:50%;background:rgba(239,68,68,.12);filter:blur(65px);animation:kcaFond 11s ease-in-out infinite;pointer-events:none"></div>
-<div style="position:absolute;bottom:-70px;left:20%;width:260px;height:260px;border-radius:50%;background:rgba(251,191,36,.14);filter:blur(70px);animation:kcaFond 12s ease-in-out infinite reverse;pointer-events:none"></div>
 <div style="position:relative;z-index:1;width:100%;max-width:400px;margin:0 auto;padding:0 6px;box-sizing:border-box;animation:kcaEntree .6s ease both">
 <div style="text-align:center;margin-bottom:24px">
-<div style="width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.2rem;animation:kcaFlot 4s ease-in-out infinite,kcaHalo 3s ease-in-out infinite"><i class="fa-solid fa-tower-broadcast"></i></div>
-<h1 style="margin:0;font-size:1.7rem;font-weight:800;letter-spacing:.04em;background:linear-gradient(90deg,#fbbf24,#34d399,#f87171);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">TÉLÉCOM RDC</h1>
-<div style="width:90px;height:3px;border-radius:3px;margin:10px auto 8px;background:linear-gradient(90deg,#34d399,#fbbf24,#f87171,#34d399);background-size:200% 100%;animation:kcaLigne 4s linear infinite"></div>
-<div style="color:#a7b5ae;font-size:.85rem">Connecter les Congolais, partout, toujours !</div>
+<div style="width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.2rem;"><i class="fa-solid fa-tower-broadcast"></i></div>
+<h1 style="margin:0;font-size:1.7rem;font-weight:800;letter-spacing:.04em;color:#e9edef">TÉLÉCOM RDC</h1>
+<div style="color:#a7b5ae;font-size:.85rem;margin-top:10px">Connecter les Congolais, partout, toujours !</div>
 </div>
-<div style="color:#e9edef;font-weight:700;font-size:1.05rem;margin:0 2px 12px"><i class="fa-solid fa-shield-halved" style="color:#60a5fa"></i>&nbsp; Authentification</div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-user" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="nom" type="text" placeholder="Nom" autocomplete="family-name" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s"></div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-id-card" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="prenom" type="text" placeholder="Prénom" autocomplete="given-name" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s"></div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-lock" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s;padding-right:46px"><i id="kcaOeil" class="fa-solid fa-eye" onclick="kcaOeil()" style="position:absolute;right:0;top:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;color:#60a5fa;font-size:1.05rem"></i></div>
-<div id="kcaMaj" style="display:none;color:#fbbf24;font-size:.78rem;margin:-4px 2px 10px"><i class="fa-solid fa-triangle-exclamation"></i> Verr. Maj. est activée</div>
+<div id="kcaMaj" style="display:none;color:#93c5fd;font-size:.78rem;margin:-4px 2px 10px"><i class="fa-solid fa-triangle-exclamation"></i> Verr. Maj. est activée</div>
 <label style="display:flex;align-items:center;gap:8px;color:#a7b5ae;font-size:.85rem;margin:2px 2px 14px"><input id="kcaSouv" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#10b981"> Se souvenir de mon nom</label>
 <button class="primaire" onclick="kcaSave();connexion(false)" style="width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:800;font-size:1.05rem;box-shadow:0 6px 18px rgba(16,185,129,.35)">Se connecter</button>
-<button class="secondaire" onclick="kcaSave();connexion(true)" style="width:100%;padding:14px;border-radius:14px;border:1px solid #fbbf24;background:transparent;color:#fcd34d;font-weight:700;margin-top:10px">Créer un compte</button>
+<button class="secondaire" onclick="kcaSave();connexion(true)" style="width:100%;padding:14px;border-radius:14px;border:1px solid #60a5fa;background:transparent;color:#93c5fd;font-weight:700;margin-top:10px">Créer un compte</button>
 <div style="text-align:center;color:#6b7f78;font-size:.78rem;margin:14px 0 4px">ou</div>
 <button class="secondaire" onclick="connexionGoogle()" style="width:100%;padding:14px;border-radius:14px;border:1px solid #2a3b37;background:rgba(255,255,255,.06);color:#e9edef;font-weight:700;margin-top:6px"><svg viewBox="0 0 48 48" width="20" height="20" style="vertical-align:middle;margin-right:10px"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button>
-<div style="text-align:center;color:#6b7f78;font-size:.72rem;margin-top:18px"><i class="fa-solid fa-lock"></i> Tes données sont protégées</div>
 </div>
 <script>
 (function(){
@@ -281,8 +275,8 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
     <span style="display:flex;align-items:center;gap:10px"><img id="logo-acc" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><div style="display:flex;flex-direction:column;line-height:1.25"><strong id="titre-acc">Discussions</strong><small id="slogan-acc" style="color:#8696a0;font-size:.74rem;font-weight:normal">Connecter les Congolais, partout, toujours !</small></div></span>
     <i class="fa-solid fa-ellipsis-vertical" style="cursor:pointer;padding:6px 12px;font-size:1.3rem" onclick="ouvrirMenuPlus()"></i>
   </div>
-  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
-  <div id="liste-conv" style="flex:1;overflow-y:auto;padding-bottom:160px"></div>
+<div id="zone-defile" style="flex:1;min-height:0;overflow-y:auto">  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
+  <div id="liste-conv" style="flex:none;padding-bottom:160px"></div></div>
   <div id="barre-bas" class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div  style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div onclick="montrer('services')" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirParametres()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-gear" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Paramètres</div></div></div>
   <button onclick="ouvrirMembres()" style="position:fixed;right:18px;bottom:84px;z-index:5;width:56px;height:56px;border-radius:16px;background:#00a884;color:#111b21;font-size:1.3rem;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.5)"><i class="fa-solid fa-message"></i></button>
 </div>
@@ -843,13 +837,33 @@ function copierCode(code){
     try { ecouterPrive(); chargerNonLus(); chargerAccueil(); setTimeout(chargerAccueil, 2500); } catch (e) {} attendreAccueil();
   }
 
+  const KC_PALIERS = [0, 0, 0, 60, 300, 900];
+  function kcEtat() { try { return JSON.parse(localStorage.getItem('kc_echecs') || '{}'); } catch (e) { return {}; } }
+  function kcSauver(o) { try { localStorage.setItem('kc_echecs', JSON.stringify(o)); } catch (e) {} }
+  function kcDuree(sec) { return sec >= 3600 ? Math.ceil(sec / 3600) + ' heure(s)' : sec >= 60 ? Math.ceil(sec / 60) + ' minute(s)' : sec + ' seconde(s)'; }
+  async function kcConnexionProtegee(email, password) {
+    const o = kcEtat(), e = o[email] || { n: 0, jusque: 0 };
+    const reste = Math.ceil((e.jusque - Date.now()) / 1000);
+    if (reste > 0) return { error: { message: 'Trop d\'essais. Réessaie dans ' + kcDuree(reste) + '.' } };
+    const r = await sb.auth.signInWithPassword({ email, password });
+    if (!r.error) { delete o[email]; kcSauver(o); return r; }
+    if (/invalid|incorrect|credentials/i.test(r.error.message || '')) {
+      e.n++;
+      const sec = e.n >= 6 ? 3600 : KC_PALIERS[e.n];
+      e.jusque = sec ? Date.now() + sec * 1000 : 0;
+      o[email] = e; kcSauver(o);
+      r.error.message = sec ? 'Mot de passe incorrect. Trop d\'essais : réessaie dans ' + kcDuree(sec) + '.' : 'Mot de passe incorrect. Il te reste ' + (3 - e.n) + ' essai(s) avant le blocage.';
+    }
+    return r;
+  }
+
   async function connexion(creer) {
     const nom = $('nom').value.trim(), prenom = $('prenom').value.trim(), password = $('mdp').value;
     const estEmail = nom.includes('@');
     const email = estEmail ? nom : (prenom + nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '') + '@kaabu.app';
     if (!nom || (!estEmail && !prenom) || !password) return alert('Entre ton nom, ton prénom et ton mot de passe.');
     const r = creer ? await sb.auth.signUp({ email, password })
-                    : await sb.auth.signInWithPassword({ email, password });
+                    : await kcConnexionProtegee(email, password);
     if (r.error) return alert(r.error.message);
     if (creer && !r.data.session) return alert('Compte créé. Confirme ton e-mail, puis connecte-toi.');
     demarrer();
@@ -868,17 +882,17 @@ function copierCode(code){
   async function ouvrirAdmin() {
     $('admin').classList.remove('hidden');
     const { data, error } = await sb.from('profiles')
-      .select('id,nom,statut,is_admin,created_at').order('created_at', { ascending: false });
+      .select('id,nom,statut,is_admin,created_at,raison_ban').order('created_at', { ascending: false });
     if (error) return alert(error.message);
     const ligneDe = p => {
       let actions = '<small>Toi</small>';
       if (p.id !== moi.id) {
-        actions = (p.statut !== 'admis' ? `<button class="primaire" onclick="changerStatut('${p.id}','admis')">Admettre</button>` : '')
+        actions = (p.statut !== 'admis' ? `<button class="primaire" onclick="changerStatut('${p.id}','admis')">${p.statut === 'banni' ? 'Débannir' : 'Admettre'}</button>` : '')
                 + (p.statut !== 'banni' ? `<button class="danger" onclick="changerStatut('${p.id}','banni')">Bannir</button>` : '');
         if (p.is_admin && !moi.is_supreme) actions = '<small>Admin</small>';
         else if (moi.is_supreme && p.statut === 'admis') actions += (p.is_admin ? `<button class="secondaire" onclick="changerAdmin('${p.id}',false)">Retirer admin</button>` : `<button class="secondaire" onclick="changerAdmin('${p.id}',true)">Nommer admin</button>`);
       }
-      return `<div class="ligne"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}</small></div><div>${actions}${p.id !== moi.id ? `<button class="secondaire" onclick="reinitVisage('${p.id}')">Visage</button>` : ''}</div></div>`;
+      return `<div class="ligne"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}${p.statut === 'banni' && p.raison_ban ? ' · ' + esc(p.raison_ban) : ''}</small></div><div>${actions}${p.id !== moi.id ? `<button class="secondaire" onclick="reinitVisage('${p.id}')">Visage</button>` : ''}${(moi.is_supreme && p.id !== moi.id) ? `<button class="danger" onclick="supprimerCompte('${p.id}')">Supprimer</button><button class="secondaire" onclick="reinitMdp('${p.id}')">Mot de passe</button>` : ''}</div></div>`;
     };
     const actifs = data.filter(p => p.statut !== 'banni'), bannis = data.filter(p => p.statut === 'banni');
 window.filtreCompte = window.filtreCompte || 'tous';
@@ -886,19 +900,84 @@ const nbAdm = actifs.filter(p => p.is_admin).length;
 const vA = filtreCompte === 'bannis' ? [] : (filtreCompte === 'admins' ? actifs.filter(p => p.is_admin) : actifs);
 const vB = (filtreCompte === 'tous' || filtreCompte === 'bannis') ? bannis : [];
 $('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Admins (' + nbAdm + ')'], ['bannis', 'Bannis (' + bannis.length + ')']].map(o => `<button class="${filtreCompte === o[0] ? 'primaire' : 'secondaire'}" style="padding:8px 14px;border:0;border-radius:20px;font-weight:600" onclick="filtreCompte='${o[0]}';ouvrirAdmin()">${o[1]}</button>`).join('');
+    if (moi.is_supreme && !$('btn-journal')) $('onglets').insertAdjacentHTML('beforebegin', '<div style="padding:8px 12px 0"><button id="btn-journal" class="secondaire" onclick="ouvrirJournal()">📋 Journal des actions</button> <button class="secondaire" onclick="envoyerAnnonce()">📢 Annonce</button></div>');
+    if (!$('rech-compte')) $('onglets').insertAdjacentHTML('afterend', '<div style="padding:8px 12px"><input id="rech-compte" type="search" placeholder="Rechercher un compte" oninput="filtrerComptes()" style="width:100%;box-sizing:border-box;background:#202c33;border:0;border-radius:24px;padding:0 16px;min-height:44px;color:inherit;font-size:1rem"></div>');
     $('liste').innerHTML = vA.map(ligneDe).join('') + (vB.length ? '<div style="padding:18px 12px 6px;color:#8696a0;font-weight:bold">Comptes bannis (' + bannis.length + ')</div>' + vB.map(ligneDe).join('') : '');
+  filtrerComptes(); }
+
+  function filtrerComptes() {
+    const q = (($('rech-compte') || {}).value || '').trim().toLowerCase();
+    document.querySelectorAll('#liste .ligne').forEach(l => {
+      const nom = (l.firstElementChild.childNodes[0] || l).textContent.toLowerCase();
+      l.style.display = nom.includes(q) ? '' : 'none';
+    });
+  }
+
+  async function reinitMdp(id) {
+    if (!moi.is_supreme) return;
+    const nomC = await nomCompte(id);
+    const mdp = (prompt('Nouveau mot de passe pour ' + nomC + ' (6 caractères minimum) :') || '').trim();
+    if (!mdp) return;
+    if (mdp.length < 6) return alert('Mot de passe trop court (6 caractères minimum).');
+    if (!confirm('Changer le mot de passe de ' + nomC + ' ? Ce compte sera déconnecté partout.')) return;
+    const { error } = await sb.rpc('reinit_mdp', { cible: id, nouveau: mdp });
+    if (error) return alert(error.message);
+    journaliser('Mot de passe réinitialisé', nomC, '');
+    alert('Mot de passe changé. Donne-le à ' + nomC + ' et demande-lui de le garder secret.');
+  }
+
+  async function supprimerCompte(id) {
+    if (!confirm('Supprimer définitivement ce compte ? Action irréversible.')) return;
+    const nomC = await nomCompte(id); const { error } = await sb.rpc('supprimer_compte', { cible: id }); if (!error) journaliser('Compte supprimé', nomC, '');
+    if (error) return alert(error.message);
+    ouvrirAdmin();
+  }
+
+  async function nomCompte(id) {
+    try { const r = await sb.from('profiles').select('nom').eq('id', id).maybeSingle(); return (r.data && r.data.nom) || ''; } catch (e) { return ''; }
+  }
+
+  async function journaliser(action, cible, detail) {
+    try { await sb.from('journal_admin').insert({ admin_id: moi.id, admin_nom: moi.nom || '', action: action, cible_nom: cible || '', detail: detail || '' }); } catch (e) {}
+  }
+
+  async function envoyerAnnonce() {
+    if (!moi.is_supreme) return;
+    const t = (prompt('Annonce pour le Groupe général :') || '').trim();
+    if (!t) return;
+    if (!confirm('Envoyer cette annonce à tous dans le Groupe général ?')) return;
+    const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '📢 ANNONCE\n' + t, groupe_id: null });
+    if (error) return alert(error.message);
+    journaliser('Annonce envoyée', 'Groupe général', t.slice(0, 80));
+    alert('Annonce envoyée dans le Groupe général.');
+  }
+
+  async function ouvrirJournal() {
+    const { data, error } = await sb.from('journal_admin').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) return alert(error.message);
+    let z = document.getElementById('journal-z');
+    if (!z) {
+      z = document.createElement('div');
+      z.id = 'journal-z';
+      z.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b141a;overflow-y:auto';
+      document.body.appendChild(z);
+    }
+    z.style.display = 'block';
+    const lignes = (data || []).map(j => '<div class="ligne"><div>' + esc(j.action) + ' : ' + esc(j.cible_nom || '') + '<small>' + esc(j.admin_nom || '') + ' · ' + new Date(j.created_at).toLocaleString('fr-FR') + (j.detail ? ' · ' + esc(j.detail) : '') + '</small></div></div>').join('');
+    z.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:16px;font-weight:bold;border-bottom:1px solid #202c33">Journal des actions<button id="j-fermer" class="secondaire">✕</button></div>' + (lignes || '<div style="padding:24px;text-align:center;color:#8696a0">Aucune action enregistrée.</div>');
+    document.getElementById('j-fermer').onclick = function () { z.style.display = 'none'; };
   }
 
   async function changerAdmin(id, valeur) {
     if (!confirm(valeur ? 'Nommer ce compte administrateur ?' : "Retirer les droits d'administrateur ?")) return;
-    const { error } = await sb.from('profiles').update({ is_admin: valeur }).eq('id', id);
+    const { error } = await sb.from('profiles').update({ is_admin: valeur }).eq('id', id); if (!error) journaliser(valeur ? 'Nommé admin' : 'Admin retiré', await nomCompte(id), '');
     if (error) return alert(error.message);
     ouvrirAdmin();
   }
 
   async function changerStatut(id, statut) {
-    if (statut === 'banni' && !confirm('Bannir ce compte ?')) return;
-    const { error } = await sb.from('profiles').update({ statut }).eq('id', id);
+    let raison = null; if (statut === 'banni') { raison = prompt('Raison du bannissement ?'); if (raison === null) return; raison = raison.trim() || 'Non précisée'; }
+    const { error } = await sb.from('profiles').update({ statut, raison_ban: statut === 'banni' ? raison : null }).eq('id', id); if (!error) journaliser(statut === 'banni' ? 'Compte banni' : 'Compte admis ou débanni', await nomCompte(id), statut === 'banni' ? raison : '');
     if (!error && (statut === 'banni' || statut === 'admis')) {
       try {
         const q = await sb.from('profiles').select('nom').eq('id', id).single();
@@ -4074,7 +4153,8 @@ function grpCache(){
 }
 function urlPhotoGroupe(p){
   if (!p) return '';
-  return /^https?:/.test(p) ? p : sb.storage.from('avatars').getPublicUrl(p).data.publicUrl;
+  var u = /^https?:/.test(p) ? p : sb.storage.from('avatars').getPublicUrl(p).data.publicUrl;
+  return (typeof avLocal === 'function') ? avLocal(p, u) : u;
 }
 function grpPhoto(){ return urlPhotoGroupe(grpCache().photo_url); }
 function appliquerEnteteGroupe(g){
@@ -4766,7 +4846,7 @@ function heureConv(iso){
 }
 function apercuGroupe(m){
   if (m.supprime) return '🚫 Message supprimé';
-  const qui = m.auteur === moi.id ? 'Toi : ' : (m.auteur_nom ? m.auteur_nom + ' : ' : '');
+  const qui = m.auteur === moi.id ? '✓ ' : (m.auteur_nom ? m.auteur_nom + ' : ' : '');
   const c = m.type === 'image' ? '📷 Photo' : m.type === 'vocal' ? '🎤 Message vocal' : m.type === 'fichier' ? '📎 Fichier' : (m.contenu || '');
   return qui + c;
 }
@@ -4810,7 +4890,7 @@ async function rendreAccueil(){
   const par = {};
   (pv.data || []).forEach(x => {
     const autre = x.de === moi.id ? x.a : x.de;
-    if (!par[autre]) par[autre] = { id: autre, t: x.created_at, apercu: (x.de === moi.id ? 'Toi : ' : '') + (x.type==='image' ? '📷 Photo' : x.type==='vocal' ? '🎤 Message vocal' : x.type==='fichier' ? '📄 Fichier' : x.contenu), n: 0 };
+    if (!par[autre]) par[autre] = { id: autre, t: x.created_at, mien: x.de === moi.id, lu: !!x.lu_at, recu: !!x.recu_at, apercu: (x.type==='image' ? '📷 Photo' : x.type==='vocal' ? '🎤 Message vocal' : x.type==='fichier' ? '📄 Fichier' : x.contenu), n: 0 };
     if (x.a === moi.id) {
       let v = null; try { v = localStorage.getItem(vuCle(autre)); } catch (e) {}
       if (!v || new Date(x.created_at) > new Date(v)) par[autre].n++;
@@ -4826,7 +4906,7 @@ async function rendreAccueil(){
     const h = c.t > '1971' ? heureConv(c.t) : '';
     return `<div class="conv${c.groupe ? ' epi' : ''}${c.n ? ' nl' : ''}"${(!c.groupe && !c.cg) ? ' data-uid="' + c.id + '"' : ''} onclick="${clic}"><div class="conv-av">${av}</div><div class="conv-mid">` +
       `<div class="conv-top"><strong>${esc(nom)}</strong><small${c.n ? ' style="color:#00a884"' : ''}>${h}</small></div>` +
-      `<div class="conv-bot"><span class="conv-txt">${esc(c.apercu).replace(/^(.{0,40} : )?§SYS§ /,'⚙️ Système : ').replace(/^(.{0,40} : )?§IA§ /,'🤖 IA : ')}</span>${c.n ? `<span class="badge">${c.n}</span>` : (c.groupe ? '<i class="fa-solid fa-thumbtack epi-ic"></i>' : '')}</div></div></div>`;
+      `<div class="conv-bot"><span class="conv-txt">${c.mien ? '<span class="coches' + (c.lu ? ' lu' : '') + '">' + svgCoche(c.lu || c.recu) + '</span> ' : ''}${esc(c.apercu).replace(/^(.{0,40} : )?§SYS§ /,'⚙️ Système : ').replace(/^(.{0,40} : )?§IA§ /,'🤖 IA : ')}</span>${c.n ? `<span class="badge">${c.n}</span>` : (c.groupe ? '<i class="fa-solid fa-thumbtack epi-ic"></i>' : '')}</div></div></div>`;
   }).join('') + (items.length === 1 ? '<p style="color:#8696a0;text-align:center;padding:24px 16px">Touche le bouton 💬 pour écrire en privé à un membre.</p>' : '');
   filtrerConv(($('rech-conv') || {}).value); document.querySelectorAll('#liste-conv .conv-av img').forEach(im => { im.style.cursor = 'pointer'; im.onclick = function(e){ e.stopPropagation(); voirPhoto(im.src); }; });
 }
