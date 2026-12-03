@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261202-103548">
+<meta name="build" content="20261203-111329">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -481,7 +481,7 @@ phMaj();
 			}
 		}
 	}catch(e){
-		err.textContent = "Vérification impossible. Réessaie.";
+			err.textContent = "Vérification impossible : " + (e && e.message || JSON.stringify(e));
 		bouton.disabled = false; bouton.innerHTML = texteOrigine;
 		return;
 	}
