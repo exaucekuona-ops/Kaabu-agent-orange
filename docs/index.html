@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261203-111329">
+<meta name="build" content="20261203-112449">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -473,7 +473,7 @@ phMaj();
 			const hint = await SMS.requestPhoneNumber();
 			const simNum = (hint.phoneNumber || '').replace(/\D/g,'');
 			const saisi = p.replace(/\D/g,'');
-			const correspond = simNum && (simNum.endsWith(saisi) || saisi.endsWith(simNum));
+			const correspond = simNum && (simNum.endsWith(saisi) || saisi.endsWith(simNum)); alert('simNum='+simNum+' | saisi='+saisi+' | correspond='+correspond);
 			if(!correspond){
 				err.textContent = "Ce numéro ne correspond pas à la carte SIM de ce téléphone.";
 				bouton.disabled = false; bouton.innerHTML = texteOrigine;
