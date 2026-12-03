@@ -463,6 +463,7 @@ phMaj();
         if(!p){ err.textContent = o.dataset.dial === '243' ? 'Numéro invalide. 9 chiffres commençant par 8 ou 9 (ex. 812345678)' : 'Numéro invalide. Vérifie le pays et ton numéro.'; return; }
         err.textContent = '';
         
+	alert('Plugins disponibles: ' + (window.Capacitor && window.Capacitor.Plugins ? Object.keys(window.Capacitor.Plugins).join(', ') : 'AUCUN window.Capacitor'));
 	const bouton = o.querySelector('#phok');
 	const texteOrigine = bouton.innerHTML;
 	bouton.disabled = true;
