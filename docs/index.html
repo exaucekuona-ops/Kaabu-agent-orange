@@ -96,6 +96,8 @@
   .carte-compte.banni { border-left-color: #ff4d5e; box-shadow: 0 0 14px rgba(255,77,94,.10); }
   .carte-compte.admin { border-left-color: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,.12); }
   .carte-compte .btn-plus { background: #14202b; border: 1px solid #1f3a3a; color: #00e0a4; border-radius: 10px; padding: 6px 14px; font-size: 1.3rem; font-weight: 700; }
+  #liste { display: block !important; }
+  #liste .carte-compte { display: flex !important; height: auto !important; min-height: 0 !important; max-height: none !important; flex: none !important; }
   #onglets button { border: 1px solid #1f3a3a !important; background: #0f1a24; color: #9fb3bd; letter-spacing: .3px; }
   #onglets button.primaire { background: linear-gradient(135deg,#00e0a4,#00b4d8); color: #04121a; border-color: transparent !important; box-shadow: 0 0 12px rgba(0,224,164,.35); }
   #btn-journal, #btn-journal + button { background: #0f1a24; border: 1px solid #1f3a3a; color: #00e0a4; border-radius: 12px; box-shadow: 0 0 10px rgba(0,224,164,.10); }
@@ -205,7 +207,7 @@ try { if (localStorage.getItem("kc_deja_ouvert")) finChargement(); } catch (e) {
 </div>
 </div>
 <h1 style="margin:0;font-size:1.7rem;font-weight:800;letter-spacing:.04em;color:#e9edef">TÉLÉCOM RDC</h1>
-<div style="color:#a7b5ae;font-size:.85rem;margin-top:10px">Connecter les Congolais, partout, toujours !</div>
+<div style="color:#a7b5ae;font-size:.85rem;margin-top:10px">Bienvenue sur l’app des agents RDC</div>
 </div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-user" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="nom" type="text" placeholder="Nom" autocomplete="family-name" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s"></div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-id-card" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="prenom" type="text" placeholder="Prénom" autocomplete="given-name" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s"></div>
@@ -298,7 +300,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 </style>
 <div id="accueil" class="ecran hidden">
   <div class="entete">
-    <span style="display:flex;align-items:center;gap:10px"><img id="logo-acc" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><div style="display:flex;flex-direction:column;line-height:1.25"><strong id="titre-acc">Discussions</strong><small id="slogan-acc" style="color:#8696a0;font-size:.74rem;font-weight:normal">Connecter les Congolais, partout, toujours !</small></div></span>
+    <span style="display:flex;align-items:center;gap:10px"><img id="logo-acc" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><div style="display:flex;flex-direction:column;line-height:1.25"><strong id="titre-acc">Discussions</strong><small id="slogan-acc" style="color:#8696a0;font-size:.74rem;font-weight:normal">Bienvenue sur l’app des agents RDC</small></div></span>
     <i class="fa-solid fa-ellipsis-vertical" style="cursor:pointer;padding:6px 12px;font-size:1.3rem" onclick="ouvrirMenuPlus()"></i>
   </div>
 <div id="zone-defile" style="flex:1;min-height:0;overflow-y:auto">  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
