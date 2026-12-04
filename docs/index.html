@@ -91,6 +91,16 @@
   .ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #222e35; }
   .ligne small { color: #8696a0; display: block; }
   .ligne button { padding: 8px 12px; font-size: 0.9rem; margin-left: 6px; }
+  .carte-compte { background: linear-gradient(135deg,#0f1a24,#0b1219); border: 1px solid #1f3a3a; border-left: 4px solid #00e0a4; border-radius: 14px; margin: 8px 12px; padding: 12px 14px; box-shadow: 0 0 14px rgba(0,224,164,.10); }
+  .carte-compte.attente { border-left-color: #f5b82e; box-shadow: 0 0 14px rgba(245,184,46,.12); }
+  .carte-compte.banni { border-left-color: #ff4d5e; box-shadow: 0 0 14px rgba(255,77,94,.10); }
+  .carte-compte.admin { border-left-color: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,.12); }
+  .carte-compte .btn-plus { background: #14202b; border: 1px solid #1f3a3a; color: #00e0a4; border-radius: 10px; padding: 6px 14px; font-size: 1.3rem; font-weight: 700; }
+  #onglets button { border: 1px solid #1f3a3a !important; background: #0f1a24; color: #9fb3bd; letter-spacing: .3px; }
+  #onglets button.primaire { background: linear-gradient(135deg,#00e0a4,#00b4d8); color: #04121a; border-color: transparent !important; box-shadow: 0 0 12px rgba(0,224,164,.35); }
+  #btn-journal, #btn-journal + button { background: #0f1a24; border: 1px solid #1f3a3a; color: #00e0a4; border-radius: 12px; box-shadow: 0 0 10px rgba(0,224,164,.10); }
+  #rech-compte { border: 1px solid #1f3a3a !important; background: #0b1219 !important; box-shadow: 0 0 10px rgba(0,224,164,.08); }
+  #rech-compte:focus { outline: none; border-color: #00e0a4 !important; box-shadow: 0 0 14px rgba(0,224,164,.35); }
   .danger { background: #dc2626; color: #fff; }
   .barre .ico { width: 42px; height: 42px; border-radius: 50%; background: #202c33; color: #e9edef; padding: 0; flex: none; }
   .barre .ico.rec { background: #dc2626; color: #fff; }
@@ -174,10 +184,26 @@ try { if (localStorage.getItem("kc_deja_ouvert")) finChargement(); } catch (e) {
 @keyframes kcaFond{0%,100%{transform:translate(0,0)}50%{transform:translate(34px,-26px)}}
 #login input:focus{border-color:#34d399!important;box-shadow:0 0 0 3px rgba(52,211,153,.22)}
 #login button:active{transform:scale(.98)}
+@property --kc{syntax:'<color>';inherits:true;initial-value:#e60012}
+@property --kc2{syntax:'<color>';inherits:true;initial-value:#8f000b}
+@property --kg{syntax:'<color>';inherits:true;initial-value:rgba(230,0,18,.5)}
+@property --kb{syntax:'<color>';inherits:true;initial-value:#2b0a0e}
+@keyframes kcRespire{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.09);opacity:.9}}
+#login{--kc:#e60012;--kc2:#8f000b;--kg:rgba(230,0,18,.5);--kb:#2b0a0e;transition:--kc 2.2s ease,--kc2 2.2s ease,--kg 2.2s ease,--kb 2.2s ease;background:radial-gradient(circle at 50% 0%,var(--kb) 0%,#0c1513 55%,#080c0e 100%)!important}
+#login input:focus{border-color:var(--kc)!important;box-shadow:0 0 0 3px var(--kg)!important}
+#login button[onclick*="connexion(false)"]{background:linear-gradient(135deg,var(--kc2),var(--kc))!important;box-shadow:0 6px 22px var(--kg)!important}
 </style>
 <div style="position:relative;z-index:1;width:100%;max-width:400px;margin:0 auto;padding:0 6px;box-sizing:border-box;animation:kcaEntree .6s ease both">
 <div style="text-align:center;margin-bottom:24px">
-<div style="width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#38bdf8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.2rem;"><i class="fa-solid fa-tower-broadcast"></i></div>
+<div style="position:relative;width:112px;height:112px;margin:0 auto 18px">
+<div style="position:absolute;z-index:-1;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,var(--kg),rgba(0,0,0,0) 68%);filter:blur(18px);animation:kcaFond 11s ease-in-out infinite;pointer-events:none"></div>
+<div style="position:absolute;z-index:-1;left:50%;top:50%;width:170px;height:170px;margin:-60px 0 0 20px;border-radius:50%;background:radial-gradient(circle,var(--kg),rgba(0,0,0,0) 68%);filter:blur(14px);animation:kcaFond 15s ease-in-out infinite reverse;pointer-events:none"></div>
+<div style="position:absolute;inset:-8px;border-radius:36px;border:2px solid var(--kc);animation:kcRespire 3.4s ease-in-out infinite;pointer-events:none"></div>
+<div style="position:relative;width:112px;height:112px;border-radius:30px;overflow:hidden;background:#0b1219;box-shadow:0 0 36px var(--kg);animation:kcaFlot 4s ease-in-out infinite">
+<img id="kc-l1" src="logos/airtel.jpg" alt="Airtel" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity 2.2s ease">
+<img id="kc-l2" src="logos/orange.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 2.2s ease">
+</div>
+</div>
 <h1 style="margin:0;font-size:1.7rem;font-weight:800;letter-spacing:.04em;color:#e9edef">TÉLÉCOM RDC</h1>
 <div style="color:#a7b5ae;font-size:.85rem;margin-top:10px">Connecter les Congolais, partout, toujours !</div>
 </div>
@@ -857,6 +883,30 @@ function copierCode(code){
     return r;
   }
 
+  const KC_RESEAUX = [
+    { img: 'logos/airtel.jpg', c: '#e60012', c2: '#8f000b', g: 'rgba(230,0,18,.5)', b: '#2b0a0e' },
+    { img: 'logos/orange.jpg', c: '#ff6600', c2: '#b34700', g: 'rgba(255,102,0,.5)', b: '#2b1608' },
+    { img: 'logos/africell.jpg', c: '#b0208a', c2: '#6b0f55', g: 'rgba(176,32,138,.5)', b: '#260a21' },
+    { img: 'logos/vodacom.jpg', c: '#d4101a', c2: '#7a060c', g: 'rgba(212,16,26,.5)', b: '#2a0709' }
+  ];
+  let kcrIdx = 0, kcrFront = 1;
+  function kcRotation() {
+    const l = $('login');
+    if (!l || l.classList.contains('hidden')) return;
+    kcrIdx = (kcrIdx + 1) % KC_RESEAUX.length;
+    const r = KC_RESEAUX[kcrIdx];
+    const devant = $('kc-l' + kcrFront), derriere = $('kc-l' + (3 - kcrFront));
+    derriere.src = r.img;
+    derriere.style.opacity = 1;
+    devant.style.opacity = 0;
+    kcrFront = 3 - kcrFront;
+    l.style.setProperty('--kc', r.c);
+    l.style.setProperty('--kc2', r.c2);
+    l.style.setProperty('--kg', r.g);
+    l.style.setProperty('--kb', r.b);
+  }
+  setInterval(kcRotation, 15000);
+
   async function connexion(creer) {
     const nom = $('nom').value.trim(), prenom = $('prenom').value.trim(), password = $('mdp').value;
     const estEmail = nom.includes('@');
@@ -884,6 +934,11 @@ function copierCode(code){
     const { data, error } = await sb.from('profiles')
       .select('id,nom,statut,is_admin,created_at,raison_ban').order('created_at', { ascending: false });
     if (error) return alert(error.message);
+    const rv = await sb.rpc('visages_ids');
+    if (!rv.error) {
+      const finis = new Set(rv.data || []);
+      for (let i = data.length - 1; i >= 0; i--) if (data[i].statut === 'en_attente' && !finis.has(data[i].id)) data.splice(i, 1);
+    }
     const ligneDe = p => {
       let actions = '<small>Toi</small>';
       if (p.id !== moi.id) {
@@ -892,9 +947,10 @@ function copierCode(code){
         if (p.is_admin && !moi.is_supreme) actions = '<small>Admin</small>';
         else if (moi.is_supreme && p.statut === 'admis') actions += (p.is_admin ? `<button class="secondaire" onclick="changerAdmin('${p.id}',false)">Retirer admin</button>` : `<button class="secondaire" onclick="changerAdmin('${p.id}',true)">Nommer admin</button>`);
       }
-      return `<div class="ligne"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}${p.statut === 'banni' && p.raison_ban ? ' · ' + esc(p.raison_ban) : ''}</small></div><div>${actions}${p.id !== moi.id ? `<button class="secondaire" onclick="reinitVisage('${p.id}')">Visage</button>` : ''}${(moi.is_supreme && p.id !== moi.id) ? `<button class="danger" onclick="supprimerCompte('${p.id}')">Supprimer</button><button class="secondaire" onclick="reinitMdp('${p.id}')">Mot de passe</button>` : ''}</div></div>`;
+      return `<div class="ligne carte-compte ${p.statut === 'banni' ? 'banni' : (p.statut !== 'admis' ? 'attente' : (p.is_admin ? 'admin' : ''))}"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}${p.statut === 'banni' && p.raison_ban ? ' · ' + esc(p.raison_ban) : ''}</small></div>${p.id !== moi.id ? `<button class="btn-plus" onclick="menuCompte('${p.id}')">⋮</button>` : '<small>Toi</small>'}</div>`;
     };
     const actifs = data.filter(p => p.statut !== 'banni'), bannis = data.filter(p => p.statut === 'banni');
+  actifs.sort((a, b) => (a.statut === 'admis') - (b.statut === 'admis'));
 window.filtreCompte = window.filtreCompte || 'tous';
 const nbAdm = actifs.filter(p => p.is_admin).length;
 const vA = filtreCompte === 'bannis' ? [] : (filtreCompte === 'admins' ? actifs.filter(p => p.is_admin) : actifs);
@@ -912,6 +968,30 @@ $('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Ad
       l.style.display = nom.includes(q) ? '' : 'none';
     });
   }
+
+  async function menuCompte(id) {
+    const { data: p } = await sb.from('profiles').select('id,nom,statut,is_admin').eq('id', id).single();
+    if (!p) return;
+    const sup = moi.is_supreme;
+    const b = (txt, fn, cls) => `<button class="${cls || 'secondaire'}" style="width:100%;margin:5px 0;padding:12px" onclick="fermerMenuCompte();${fn}">${txt}</button>`;
+    let h = '';
+    if (!p.is_admin || sup) {
+      h += b('👁 Visage', `reinitVisage('${p.id}')`);
+      if (sup) h += b('🔑 Mot de passe', `reinitMdp('${p.id}')`);
+      if (sup && p.statut === 'admis') h += b(p.is_admin ? '👑 Retirer admin' : '👑 Nommer admin', `changerAdmin('${p.id}',${!p.is_admin})`);
+      if (p.statut !== 'admis') h += b(p.statut === 'banni' ? '✅ Débannir' : '✅ Admettre', `changerStatut('${p.id}','admis')`, 'primaire');
+      h += '<div style="color:#ff4d5e;font-size:.8rem;margin:12px 0 2px">ZONE DANGEREUSE</div>';
+      if (p.statut !== 'banni') h += b('⛔ Bannir', `changerStatut('${p.id}','banni')`, 'danger');
+      if (sup) h += b('🗑 Supprimer', `supprimerCompte('${p.id}')`, 'danger');
+    } else h = '<small>Seul l\u2019admin supr\u00eame peut g\u00e9rer un admin.</small>';
+    const m = document.createElement('div');
+    m.id = 'menu-compte';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-end';
+    m.onclick = e => { if (e.target === m) fermerMenuCompte(); };
+    m.innerHTML = `<div style="width:100%;max-height:80%;overflow:auto;background:#0b1219;border-top:2px solid #00e0a4;border-radius:18px 18px 0 0;padding:16px 16px 28px;box-shadow:0 -6px 24px rgba(0,224,164,.15)"><div style="font-size:1.15rem;font-weight:700;margin-bottom:6px">${esc(p.nom)}</div>${h}</div>`;
+    document.body.appendChild(m);
+  }
+  function fermerMenuCompte() { const m = document.getElementById('menu-compte'); if (m) m.remove(); }
 
   async function reinitMdp(id) {
     if (!moi.is_supreme) return;
