@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261203-232005">
+<meta name="build" content="20261204-133816">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -94,7 +94,7 @@
   .carte-compte { background: linear-gradient(135deg,#0f1a24,#0b1219); border: 1px solid #1f3a3a; border-left: 4px solid #00e0a4; border-radius: 14px; margin: 8px 12px; padding: 12px 14px; box-shadow: 0 0 14px rgba(0,224,164,.10); }
   .carte-compte.attente { border-left-color: #f5b82e; box-shadow: 0 0 14px rgba(245,184,46,.12); }
   .carte-compte.banni { border-left-color: #ff4d5e; box-shadow: 0 0 14px rgba(255,77,94,.10); }
-  .carte-compte.admin { border-left-color: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,.12); }
+  .carte-compte.est-admin { border-left-color: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,.12); }
   .carte-compte .btn-plus { background: #14202b; border: 1px solid #1f3a3a; color: #00e0a4; border-radius: 10px; padding: 6px 14px; font-size: 1.3rem; font-weight: 700; }
   #liste { display: block !important; }
   #liste .carte-compte { display: flex !important; height: auto !important; min-height: 0 !important; max-height: none !important; flex: none !important; }
@@ -949,7 +949,7 @@ function copierCode(code){
         if (p.is_admin && !moi.is_supreme) actions = '<small>Admin</small>';
         else if (moi.is_supreme && p.statut === 'admis') actions += (p.is_admin ? `<button class="secondaire" onclick="changerAdmin('${p.id}',false)">Retirer admin</button>` : `<button class="secondaire" onclick="changerAdmin('${p.id}',true)">Nommer admin</button>`);
       }
-      return `<div class="ligne carte-compte ${p.statut === 'banni' ? 'banni' : (p.statut !== 'admis' ? 'attente' : (p.is_admin ? 'admin' : ''))}"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}${p.statut === 'banni' && p.raison_ban ? ' · ' + esc(p.raison_ban) : ''}</small></div>${p.id !== moi.id ? `<button class="btn-plus" onclick="menuCompte('${p.id}')">⋮</button>` : '<small>Toi</small>'}</div>`;
+      return `<div class="ligne carte-compte ${p.statut === 'banni' ? 'banni' : (p.statut !== 'admis' ? 'attente' : (p.is_admin ? 'est-admin' : ''))}"><div>${esc(p.nom)}<small>${ETIQUETTE[p.statut] || ''}${p.statut === 'banni' && p.raison_ban ? ' · ' + esc(p.raison_ban) : ''}</small></div>${p.id !== moi.id ? `<button class="btn-plus" onclick="menuCompte('${p.id}')">⋮</button>` : '<small>Toi</small>'}</div>`;
     };
     const actifs = data.filter(p => p.statut !== 'banni'), bannis = data.filter(p => p.statut === 'banni');
   actifs.sort((a, b) => (a.statut === 'admis') - (b.statut === 'admis'));
