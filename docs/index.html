@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261204-144343">
+<meta name="build" content="20261205-135851">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -305,14 +305,14 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
   </div>
 <div id="zone-defile" style="flex:1;min-height:0;overflow-y:auto">  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
   <div id="liste-conv" style="flex:none;padding-bottom:160px"></div></div>
-  <div id="barre-bas" class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div  style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div onclick="montrer('services')" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirParametres()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-gear" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Paramètres</div></div></div>
+  <div id="barre-bas" class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div  style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div onclick="montrer('services')" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirOutils()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-grip" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Services</div></div></div>
   <button onclick="ouvrirMembres()" style="position:fixed;right:18px;bottom:84px;z-index:5;width:56px;height:56px;border-radius:16px;background:#00a884;color:#111b21;font-size:1.3rem;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.5)"><i class="fa-solid fa-message"></i></button>
 </div>
 
 <div id="services" class="ecran hidden">
   <div style="padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700;color:#e9edef">VPN</div>
   <div id="services-liste" style="padding:12px 12px 90px"></div>
-  <div class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div onclick="retourAccueil()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirParametres()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-gear" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Paramètres</div></div></div>
+  <div class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div onclick="retourAccueil()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirOutils()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-grip" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Services</div></div></div>
 </div>
 <div id="chat" class="ecran hidden">
   <div class="entete">
@@ -388,8 +388,8 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 
 <div id="menuplus" class="admin hidden" style="background:transparent;z-index:30" onclick="fermerMenuPlus()">
   <div style="position:absolute;right:10px;top:60px;background:#233138;border-radius:10px;min-width:220px;padding:6px 0;box-shadow:0 6px 20px rgba(0,0,0,.55)" onclick="event.stopPropagation()">
-    <div class="mi" onclick="fermerMenuPlus();ouvrirProfil()"><i class="fa-solid fa-circle-user"></i>Mon profil</div>
-    <div id="mi-reglages" class="mi hidden" onclick="fermerMenuPlus();ouvrirOutils()"><i class="fa-solid fa-toolbox"></i>Outils</div>
+    <div class="mi" onclick="fermerMenuPlus();ouvrirParametres()"><i class="fa-solid fa-gear"></i>Paramètres</div>
+    
     <div id="mi-admin" class="mi hidden" onclick="fermerMenuPlus();ouvrirAdmin()"><i class="fa-solid fa-user-shield"></i>Comptes</div>
     <div class="mi" onclick="fermerMenuPlus();rechercherMaj()"><i class="fa-solid fa-rotate"></i>Rechercher une mise à jour</div>
     <div class="mi" onclick="fermerMenuPlus();deconnexion()"><i class="fa-solid fa-right-from-bracket"></i>Se déconnecter</div>
@@ -858,7 +858,7 @@ function copierCode(code){
     }
     montrer('accueil');
     $('mi-admin').classList.toggle('hidden', !(moi.is_admin || moi.is_supreme));
-    $('mi-reglages').classList.remove('hidden');
+    
     await chargerAnnuaire();
     chargerMessages();
     ecouter();
@@ -2745,7 +2745,15 @@ function ouvrirParametres(){
   var ca = 'background:#111b21;border:1px solid #202c33;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px';
   o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="pm-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Paramètres</div>' +
     '<div style="padding:0 16px 32px">' +
-    '<div style="' + ti + '">ARRIÈRE-PLAN</div>' +
+    '<div style="' + ti + '">COMPTE</div>' +
+      '<div style="' + ca + '">' +
+      '<button id="pm-profil" style="' + bt + '">👤 Mon profil : photo et nom</button>' +
+      '</div>' +
+      '<div style="' + ti + '">STOCKAGE ET DONNÉES</div>' +
+      '<div style="' + ca + '">' +
+      '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span>📥 Télécharger les fichiers automatiquement<br><small style="color:#8696a0">Fichiers récents de moins de 10 Mo</small></span><input id="pm-auto" type="checkbox" style="width:22px;height:22px"></label>' +
+      '</div>' +
+      '<div style="' + ti + '">ARRIÈRE-PLAN</div>' +
     '<div style="' + ca + '">' +
       '<div id="pm-apercu" style="height:140px;border-radius:10px;border:1px solid #202c33;background:var(--fond) center / cover no-repeat"></div>' +
       '<div style="display:flex;gap:8px"><button id="pm-choisir" style="flex:1;' + bt + '">Choisir une image</button><button id="pm-defaut" style="flex:1;' + bt + '">Fond par défaut</button></div>' +
@@ -2761,6 +2769,10 @@ function ouvrirParametres(){
   document.body.appendChild(o);
   var fi = o.querySelector('#pm-fichier'), err = o.querySelector('#pm-err');
   o.querySelector('#pm-retour').onclick = function(){ o.remove(); };
+  o.querySelector('#pm-profil').onclick = function(){ o.remove(); ouvrirProfil(); };
+  var pmAuto = o.querySelector('#pm-auto');
+  try { pmAuto.checked = localStorage.getItem('autoFic') === '1'; } catch (e) {}
+  pmAuto.onchange = function(){ try { localStorage.setItem('autoFic', pmAuto.checked ? '1' : '0'); } catch (e) {} };
   o.querySelector('#pm-choisir').onclick = function(){ fi.click(); };
   o.querySelector('#pm-defaut').onclick = function(){ try { localStorage.removeItem('fondPerso'); } catch (e) {} appliquerFond(); err.textContent = ''; };
   fi.onchange = async function(){
@@ -4029,7 +4041,7 @@ function ouvrirRetrait(){
     zop.innerHTML = OPS.map(function(r){
       return '<div class="ou-op" data-id="' + r.id + '" style="flex:1;min-width:0;text-align:center;padding:10px 2px;border-radius:12px;background:#111b21;cursor:pointer;border:2px solid ' + (r.id === op ? '#00a884' : '#202c33') + '">' +
         '<div style="position:relative;width:42px;height:42px;margin:0 auto 6px;border-radius:50%;overflow:hidden;background:' + r.couleur + ';color:#fff;font-weight:700;font-size:1.15rem;line-height:42px">' + r.lettre +
-        '<img src="logo-' + r.id + '.png" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff"></div>' +
+        '<img src="logos/' + r.id + '.jpg" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff"></div>' +
         '<div style="font-size:.72rem">' + r.nom + '</div></div>';
     }).join('');
     zop.querySelectorAll('.ou-op').forEach(function(d){
@@ -4288,6 +4300,9 @@ afficherMedia = async function(m){
       reg[m.id].type = inf.data.contentType || '';
       var s = document.getElementById('fs' + m.id);
       if(s && !fait) s.textContent = taille(inf.data.size) + ' • ' + extDe(nom);
+      try{
+        if(!fait && localStorage.getItem('autoFic') === '1' && inf.data.size <= 10485760 && m.created_at && (Date.now() - new Date(m.created_at).getTime()) < 172800000 && window.telFichier) window.telFichier(m.id);
+      }catch(e){}
     }
   };
 })();
