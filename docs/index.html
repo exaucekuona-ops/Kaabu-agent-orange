@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261206-223633">
+<meta name="build" content="20261206-224229">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -72,6 +72,7 @@ window.addEventListener('load',function(){m('supabase: '+typeof window.supabase)
 <script>if(screen.width<412){document.querySelector('meta[name=viewport]').setAttribute('content','width=412')}</script>
 <title>Kaabu Agent</title>
 <link rel="stylesheet" href="lib/fa/css/all.min.css">
+<script>/*polyfill-compat*/if(typeof globalThis==="undefined"){window.globalThis=window;}if(!Promise.prototype.finally){Promise.prototype.finally=function(f){var P=this.constructor;return this.then(function(v){return P.resolve(f()).then(function(){return v;});},function(e){return P.resolve(f()).then(function(){throw e;});});};}</script>
 <script src="lib/supabase.js"></script>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b141a; color: #e9edef; margin: 0; }
