@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261205-135851">
+<meta name="build" content="20261206-212402">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -65,6 +65,7 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>if(screen.width<412){document.querySelector('meta[name=viewport]').setAttribute('content','width=412')}</script>
 <title>Kaabu Agent</title>
 <link rel="stylesheet" href="lib/fa/css/all.min.css">
 <script src="lib/supabase.js"></script>
@@ -4338,7 +4339,7 @@ async function initPush(){
       try{ const r = await (async()=>{ for(let i=0;i<300;i++){ const s=await sb.auth.getSession(); if(s.data&&s.data.session) break; await new Promise(z=>setTimeout(z,1000)); } return sb.rpc('enregistrer_jeton',{t:t.value}); })(); log('rpc: ' + JSON.stringify(r.error || 'ok')); }catch(e){ log('rpc erreur: ' + e.message); }
     });
     P.addListener('pushNotificationActionPerformed', (a) => {
-      try{ const dt = a && a.notification && a.notification.data; if (dt && dt.type === 'appel' && window.appelDepuisPush) window.appelDepuisPush(dt.appel_id); }catch(e){}
+      try{ const dt = a && a.notification && a.notification.data; if (dt && dt.type === 'appel' && window.appelDepuisPush) window.appelDepuisPush(dt.appel_id); if (dt && dt.type === 'message' && dt.de) ouvrirDepuisNotif(dt.de, 0, dt.reponse, dt.rid); }catch(e){}
     });
     P.addListener('registrationError', (e) => log('erreur registration: ' + JSON.stringify(e)));
   }catch(e){ log('exception: ' + e.message); }
@@ -4691,6 +4692,20 @@ function ajouterAppelPrive(a){
   var pastille = manque ? "rgba(241,92,109,.2)" : "rgba(255,255,255,.12)";
     $("prive-zone").insertAdjacentHTML("beforeend", kcCarteAppel(a, sortant, repondu, manque, h));
   $("prive-zone").scrollTop = $("prive-zone").scrollHeight;
+}
+function envoyerReponseNotif(rep, rid){
+  if (!rep || !rid) return;
+  try {
+    if (localStorage.getItem('derniere_rep_notif') === rid) return;
+    localStorage.setItem('derniere_rep_notif', rid);
+  } catch (e) {}
+  $('prive-texte').value = rep;
+  envoyerPrive();
+}
+function ouvrirDepuisNotif(id, essai, rep, rid){
+  essai = essai || 0;
+  if (typeof moi !== 'undefined' && moi && moi.id) { ouvrirPrive(id).then(function(){ envoyerReponseNotif(rep, rid); }); return; }
+  if (essai < 60) setTimeout(function(){ ouvrirDepuisNotif(id, essai + 1, rep, rid); }, 500);
 }
 async function ouvrirPrive(id){
   fermerContact();
