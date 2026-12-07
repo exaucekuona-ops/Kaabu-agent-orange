@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261207-102209">
+<meta name="build" content="20261207-104305">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -65,11 +65,8 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>/*debug-erreur*/(function(){var d=null,n=0;function m(x){if(n++>5)return;if(!d){d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#900;color:#fff;font:11px monospace;padding:6px;word-break:break-all';(document.body||document.documentElement).appendChild(d);}d.textContent+=n+') '+x+' ## ';}
-window.onerror=function(e,u,l,c){m(e+' | '+String(u||'').split('/').pop().slice(-20)+':'+l+':'+c);};
-window.addEventListener('unhandledrejection',function(e){m('promesse: '+(e.reason&&e.reason.message||e.reason));});
-window.addEventListener('load',function(){m('supabase: '+typeof window.supabase);try{fetch('lib/supabase.js').then(function(r){return r.text();}).then(function(x){m('supabase.js = '+x.length+' octets');});}catch(e){}});})();</script>
-<script>if(screen.width<412){document.querySelector('meta[name=viewport]').setAttribute('content','width=412')}</script>
+
+
 <title>Kaabu Agent</title>
 <link rel="stylesheet" href="lib/fa/css/all.min.css">
 <script>/*polyfill-compat*/if(typeof globalThis==="undefined"){window.globalThis=window;}if(!Promise.prototype.finally){Promise.prototype.finally=function(f){var P=this.constructor;return this.then(function(v){return P.resolve(f()).then(function(){return v;});},function(e){return P.resolve(f()).then(function(){throw e;});});};}</script>
@@ -194,11 +191,7 @@ document.addEventListener('DOMContentLoaded',function(){
 #saisie #micro:not(.rec){width:48px;height:48px;background:#fff;color:#111b21;font-size:20px}
 #saisie .envoi{display:none;width:48px;height:48px}
 #saisie.ecrit .envoi{display:inline-flex;align-items:center;justify-content:center}
-#saisie.ecrit #micro{display:none}#prive-saisie .pilule{flex:1 1 0;min-width:0;display:flex;align-items:center;background:#202c33;border-radius:28px;padding:0 16px;min-height:48px}#prive-saisie .pilule #prive-texte{resize:none;font-family:inherit;line-height:1.35;max-height:120px;overflow-y:auto;flex:1 1 0;min-width:0;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;padding:10px 4px;color:#e9edef;font-size:17px}.sys{width:fit-content;max-width:85%;margin:8px auto;background:#182229;color:#8696a0;padding:6px 12px;border-radius:8px;font-size:13px;text-align:center}.sys b{color:#53bdeb}#visio{z-index:100000 !important}</style><script>/*debug-police*/window.addEventListener('load',function(){var d=document.createElement('div');d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99999;background:#036;color:#fff;font:11px monospace;padding:6px;word-break:break-all';document.body.appendChild(d);function m(x){d.textContent+=x+' ## ';}
-try{m('check: '+document.fonts.check('900 16px "Font Awesome 6 Free"'));document.fonts.load('900 16px "Font Awesome 6 Free"').then(function(f){m('load: '+f.length);}).catch(function(e){m('load erreur: '+e);});}catch(e){m('fonts API: '+e);}
-fetch('lib/fa/webfonts/fa-solid-900.woff2').then(function(r){return r.arrayBuffer().then(function(b){m('woff2 '+r.status+' '+b.byteLength);});}).catch(function(e){m('fetch erreur: '+e);});
-var i=document.querySelector('.fa-solid,.fas,.fa');m('i: '+(i?getComputedStyle(i).fontFamily+' '+getComputedStyle(i).fontWeight:'aucun'));
-});</script>
+#saisie.ecrit #micro{display:none}#prive-saisie .pilule{flex:1 1 0;min-width:0;display:flex;align-items:center;background:#202c33;border-radius:28px;padding:0 16px;min-height:48px}#prive-saisie .pilule #prive-texte{resize:none;font-family:inherit;line-height:1.35;max-height:120px;overflow-y:auto;flex:1 1 0;min-width:0;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;padding:10px 4px;color:#e9edef;font-size:17px}.sys{width:fit-content;max-width:85%;margin:8px auto;background:#182229;color:#8696a0;padding:6px 12px;border-radius:8px;font-size:13px;text-align:center}.sys b{color:#53bdeb}#visio{z-index:100000 !important}</style>
 </head>
 <body>
 <div id="ecran-charge" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;display:flex;align-items:center;justify-content:center;transition:opacity .3s">
