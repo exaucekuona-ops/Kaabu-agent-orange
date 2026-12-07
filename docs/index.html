@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261207-100309">
+<meta name="build" content="20261207-102209">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -22,7 +22,7 @@
   function bandeau(){
     if(affiche||!document.body) return; affiche=true;
     var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#00a884;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:15px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+    d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#00a884;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;--g:12px;font:15px sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.4)';
     d.innerHTML='<span>Nouvelle mise à jour disponible</span><button style="border:0;border-radius:8px;padding:8px 14px;font-size:15px;font-weight:bold;background:#fff;color:#075e54">Mettre à jour</button>';
     d.querySelector('button').onclick=function(){ location.replace(location.pathname+'?v='+Date.now()); };
     document.body.appendChild(d);
@@ -73,28 +73,61 @@ window.addEventListener('load',function(){m('supabase: '+typeof window.supabase)
 <title>Kaabu Agent</title>
 <link rel="stylesheet" href="lib/fa/css/all.min.css">
 <script>/*polyfill-compat*/if(typeof globalThis==="undefined"){window.globalThis=window;}if(!Promise.prototype.finally){Promise.prototype.finally=function(f){var P=this.constructor;return this.then(function(v){return P.resolve(f()).then(function(){return v;});},function(e){return P.resolve(f()).then(function(){throw e;});});};}</script>
+<script>
+/*gap-compat : simule gap sur les vieux Chrome (avant 66)*/
+(function(){
+try{if(CSS.supports('gap','1px'))return;}catch(e){}
+var t=null;
+function pass(){
+ var all=document.body?document.body.getElementsByTagName('*'):[];
+ for(var i=0;i<all.length;i++){
+  var el=all[i],cs=getComputedStyle(el);
+  if(cs.display.indexOf('flex')<0)continue;
+  var gv=cs.getPropertyValue('--g'),g=parseInt(gv,10);
+  if(!g)continue;
+  var p=el.parentElement;
+  if(p){var ps=getComputedStyle(p);if(ps.getPropertyValue('--g')===gv&&ps.display.indexOf('flex')>=0)continue;}
+  var d=cs.flexDirection;
+  var prop=(d==='column'||d==='column-reverse')?'marginTop':(d==='row-reverse'?'marginRight':'marginLeft');
+  var first=true;
+  for(var k=0;k<el.children.length;k++){
+   var c=el.children[k],cc=getComputedStyle(c);
+   if(cc.display==='none'||cc.position==='absolute'||cc.position==='fixed')continue;
+   if(!first&&parseFloat(cc[prop])===0)c.style[prop]=g+'px';
+   first=false;
+  }
+ }
+}
+function later(){clearTimeout(t);t=setTimeout(pass,150);}
+document.addEventListener('DOMContentLoaded',function(){
+ pass();
+ new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+});
+})();
+</script>
+
 <script src="lib/supabase.js"></script>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #0b141a; color: #e9edef; margin: 0; }
   .ecran { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   .hidden { display: none !important; }
-  .centre { justify-content: center; padding: 24px; gap: 12px; }
+  .centre { justify-content: center; padding: 24px; gap:12px;--g:12px; }
   .centre h1 { margin: 0 0 8px; font-size: 1.5rem; }
   input { background: #2a3942; border: 1px solid #222e35; border-radius: 8px; color: #fff; padding: 12px; font-size: 1rem; outline: none; }
   button { border: none; border-radius: 8px; padding: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; }
   .primaire { background: #00a884; color: #111b21; }
   .secondaire { background: #202c33; color: #e9edef; }
   .entete { background: #111b21; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222e35; }
-  .zone { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .zone { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap:8px;--g:8px; }
   .bulle { max-width: 75%; padding: 8px 12px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.35); word-wrap: break-word; }
   .bulle.moi { background: #144d37; align-self: flex-end; }
   .bulle.autre { background: #202c33; align-self: flex-start; }
   .bulle strong { font-size: 0.8rem; color: #8696a0; }
-  .barre { background: #111b21; padding: 10px; display: flex; gap: 8px; }
+  .barre { background: #111b21; padding: 10px; display: flex; gap:8px;--g:8px; }
   .barre input { flex: 1; border-radius: 24px; }
   .envoi { width: 46px; height: 46px; border-radius: 50%; background: #00a884; color: #111b21; padding: 0; }
   .admin { position: fixed; top:0;right:0;bottom:0;left:0; background: #0b141a; z-index: 10; overflow-y: auto; }
-  .ligne { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #222e35; }
+  .ligne { display: flex; justify-content: space-between; align-items: center; gap:8px;--g:8px; padding: 12px 16px; border-bottom: 1px solid #222e35; }
   .ligne small { color: #8696a0; display: block; }
   .ligne button { padding: 8px 12px; font-size: 0.9rem; margin-left: 6px; }
   .carte-compte { background: linear-gradient(135deg,#0f1a24,#0b1219); border: 1px solid #1f3a3a; border-left: 4px solid #00e0a4; border-radius: 14px; margin: 8px 12px; padding: 12px 14px; box-shadow: 0 0 14px rgba(0,224,164,.10); }
@@ -120,8 +153,8 @@ window.addEventListener('load',function(){m('supabase: '+typeof window.supabase)
   .av, .ini { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; display: inline-block; }
   .ini { background: #374248; color: #e9edef; font-size: 0.7rem; text-align: center; line-height: 22px; }
   .grand .av, .grand .ini { width: 120px; height: 120px; line-height: 120px; font-size: 3rem; margin: 0; }
-  .zone { gap: 4px; padding: 12px 10px; }
-  .rang { display: flex; align-items: flex-end; gap: 6px; max-width: 85%; }
+  .zone { gap:4px;--g:4px; padding: 12px 10px; }
+  .rang { display: flex; align-items: flex-end; gap:6px;--g:6px; max-width: 85%; }
   .rang.moi { align-self: flex-end; }
   .rang.autre { align-self: flex-start; }
   .bulle { max-width: 100%; padding: 6px 9px 4px; align-self: auto; }
@@ -224,7 +257,7 @@ try { if (localStorage.getItem("kc_deja_ouvert")) finChargement(); } catch (e) {
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-id-card" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="prenom" type="text" placeholder="Prénom" autocomplete="given-name" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s"></div>
 <div style="position:relative;margin-bottom:12px"><i class="fa-solid fa-lock" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#60a5fa"></i><input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:15px 14px 15px 44px;border-radius:14px;border:1px solid #2a3b37;background:#0b1214;color:#e9edef;font-size:1rem;outline:none;margin:0;transition:.2s;padding-right:46px"><i id="kcaOeil" class="fa-solid fa-eye" onclick="kcaOeil()" style="position:absolute;right:0;top:0;bottom:0;width:46px;display:flex;align-items:center;justify-content:center;color:#60a5fa;font-size:1.05rem"></i></div>
 <div id="kcaMaj" style="display:none;color:#93c5fd;font-size:.78rem;margin:-4px 2px 10px"><i class="fa-solid fa-triangle-exclamation"></i> Verr. Maj. est activée</div>
-<label style="display:flex;align-items:center;gap:8px;color:#a7b5ae;font-size:.85rem;margin:2px 2px 14px"><input id="kcaSouv" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#10b981"> Se souvenir de mon nom</label>
+<label style="display:flex;align-items:center;gap:8px;--g:8px;color:#a7b5ae;font-size:.85rem;margin:2px 2px 14px"><input id="kcaSouv" type="checkbox" checked style="width:18px;height:18px;margin:0;accent-color:#10b981"> Se souvenir de mon nom</label>
 <button class="primaire" onclick="kcaSave();connexion(false)" style="width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;font-weight:800;font-size:1.05rem;box-shadow:0 6px 18px rgba(16,185,129,.35)">Se connecter</button>
 <button class="secondaire" onclick="kcaSave();connexion(true)" style="width:100%;padding:14px;border-radius:14px;border:1px solid #60a5fa;background:transparent;color:#93c5fd;font-weight:700;margin-top:10px">Créer un compte</button>
 <div style="text-align:center;color:#6b7f78;font-size:.78rem;margin:14px 0 4px">ou</div>
@@ -251,13 +284,13 @@ m.addEventListener('keyup',function(e){try{$('kcaMaj').style.display=e.getModifi
 </div>
 
 <style>
-.conv{display:flex;gap:12px;padding:12px 16px;cursor:pointer;align-items:center}
+.conv{display:flex;gap:12px;--g:12px;padding:12px 16px;cursor:pointer;align-items:center}
 .conv:active{background:#182229}
 .conv-av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#374248;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#e9edef}
 .conv-av img{width:100%;height:100%;object-fit:cover}
 .conv-av .av,.conv-av .ini{width:52px;height:52px;line-height:52px;font-size:1.3rem;margin:0}
 .conv-mid{flex:1;min-width:0}
-.conv-top,.conv-bot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.conv-top,.conv-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;--g:8px}
 .conv-top small{color:#8696a0;white-space:nowrap}
 .conv-txt{color:#8696a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{background:linear-gradient(135deg,#00d4a1,#00a884);color:#07231c;border-radius:12px;min-width:20px;padding:1px 6px;text-align:center;font-size:.75rem;font-weight:800;flex:none;box-shadow:0 0 4px rgba(0,168,132,.35)}
@@ -288,7 +321,7 @@ button[onclick="ouvrirMembres()"]:active{transform:scale(.9)}
 #liste-conv{background:linear-gradient(rgba(11,20,26,.9),rgba(11,20,26,.9)),var(--fond,none) center/cover no-repeat}
 .conv{position:relative}
 .conv.on::after{content:"";position:absolute;left:54px;top:50px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid #0b141a;box-shadow:0 0 8px rgba(34,197,94,.8)}
-.mi{display:flex;align-items:center;gap:14px;padding:13px 18px;cursor:pointer}
+.mi{display:flex;align-items:center;gap:14px;--g:14px;padding:13px 18px;cursor:pointer}
 .mi i{width:20px;text-align:center;color:#8696a0}
 .mi:active{background:#2a3942}
 html body #barre-bas.kc-bar,html body div.kc-bar{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding-bottom:0!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.1)!important;background:rgba(20,31,39,.88)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)!important}
@@ -311,10 +344,10 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 </style>
 <div id="accueil" class="ecran hidden">
   <div class="entete">
-    <span style="display:flex;align-items:center;gap:10px"><img id="logo-acc" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><div style="display:flex;flex-direction:column;line-height:1.25"><strong id="titre-acc">Discussions</strong><small id="slogan-acc" style="color:#8696a0;font-size:.74rem;font-weight:normal">Bienvenue sur l’app des agents RDC</small></div></span>
+    <span style="display:flex;align-items:center;gap:10px;--g:10px"><img id="logo-acc" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><div style="display:flex;flex-direction:column;line-height:1.25"><strong id="titre-acc">Discussions</strong><small id="slogan-acc" style="color:#8696a0;font-size:.74rem;font-weight:normal">Bienvenue sur l’app des agents RDC</small></div></span>
     <i class="fa-solid fa-ellipsis-vertical" style="cursor:pointer;padding:6px 12px;font-size:1.3rem" onclick="ouvrirMenuPlus()"></i>
   </div>
-<div id="zone-defile" style="flex:1;min-height:0;overflow-y:auto">  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
+<div id="zone-defile" style="flex:1;min-height:0;overflow-y:auto">  <div style="padding:8px 12px"><div style="display:flex;align-items:center;gap:10px;--g:10px;background:#202c33;border-radius:24px;padding:0 16px;min-height:44px"><i class="fa-solid fa-magnifying-glass" style="color:#8696a0"></i><input id="rech-conv" type="search" placeholder="Rechercher une discussion" oninput="filtrerConv(this.value)" style="flex:1;background:transparent;border:0;color:inherit;font-size:16px;outline:0;padding:0"></div></div>
   <div id="liste-conv" style="flex:none;padding-bottom:160px"></div></div>
   <div id="barre-bas" class="kc-bar" style="position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#111b21;border-top:1px solid #202c33;padding-bottom:env(safe-area-inset-bottom,0px)"><div  style="flex:1;text-align:center;padding:8px 0;color:#00a884;cursor:pointer"><i class="fa-solid fa-comments" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Discussions</div></div><div onclick="retourAccueil();ouvrirAppels()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-phone" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Appels</div></div><div onclick="montrer('services')" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-shield-halved" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">VPN</div></div><div onclick="ouvrirOutils()" style="flex:1;text-align:center;padding:8px 0;color:#8696a0;cursor:pointer"><i class="fa-solid fa-grip" style="font-size:1.25rem"></i><div style="font-size:.72rem;margin-top:2px">Services</div></div></div>
   <button onclick="ouvrirMembres()" style="position:fixed;right:18px;bottom:84px;z-index:5;width:56px;height:56px;border-radius:16px;background:#00a884;color:#111b21;font-size:1.3rem;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.5)"><i class="fa-solid fa-message"></i></button>
@@ -327,7 +360,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 </div>
 <div id="chat" class="ecran hidden">
   <div class="entete">
-    <span style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-arrow-left" style="cursor:pointer" onclick="retourAccueil()"></i><img id="logo-app" onclick="ouvrirInfosGroupe()" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><strong id="titre-app" style="cursor:pointer" onclick="ouvrirInfosGroupe()">TÉLÉCOM RDC</strong><img id="logo-grp" class="hidden" onclick="ouvrirInfosGroupe()" style="width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:pointer"><strong id="titre-grp" style="cursor:pointer" onclick="ouvrirInfosGroupe()">Groupe général</strong></span>
+    <span style="display:flex;align-items:center;gap:12px;--g:12px"><i class="fa-solid fa-arrow-left" style="cursor:pointer" onclick="retourAccueil()"></i><img id="logo-app" onclick="ouvrirInfosGroupe()" class="hidden" style="width:32px;height:32px;border-radius:8px;object-fit:cover"><strong id="titre-app" style="cursor:pointer" onclick="ouvrirInfosGroupe()">TÉLÉCOM RDC</strong><img id="logo-grp" class="hidden" onclick="ouvrirInfosGroupe()" style="width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:pointer"><strong id="titre-grp" style="cursor:pointer" onclick="ouvrirInfosGroupe()">Groupe général</strong></span>
     
   </div>
   <div id="zone" class="zone"></div>
@@ -358,7 +391,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
     <strong>Mon profil</strong>
     <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="$('profil').classList.add('hidden')"></i>
   </div>
-  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 24px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;--g:16px;padding:32px 24px">
     <div id="profil-av" class="grand"></div>
     <strong id="profil-nom" style="font-size:1.2rem"></strong>
     <span id="profil-tel" style="color:#8696a0"></span>
@@ -372,7 +405,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
   <style>.kc-rond{width:22px;height:22px;border-radius:50%;border:2px solid #8696a0;flex:none;box-sizing:border-box}.kc-rond.on{background:#00a884;border-color:#00a884;box-shadow:inset 0 0 0 4px #0b141a}</style>
   <input id="transf-q" type="search" placeholder="Rechercher…" oninput="transfDessiner()" style="width:calc(100% - 24px);margin:8px 12px;box-sizing:border-box">
   <div id="transf-liste" style="padding-bottom:90px"></div>
-  <div id="transf-bas" style="display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#202c33;align-items:center;justify-content:space-between;gap:10px;z-index:10001"><div id="transf-n" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><button onclick="transfEnvoyer()" style="width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:20px"><i class="fa-solid fa-paper-plane"></i></button></div>
+  <div id="transf-bas" style="display:none;position:fixed;left:0;right:0;bottom:0;padding:10px 14px;background:#202c33;align-items:center;justify-content:space-between;gap:10px;--g:10px;z-index:10001"><div id="transf-n" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><button onclick="transfEnvoyer()" style="width:48px;height:48px;border-radius:50%;border:0;background:#00a884;color:#fff;font-size:20px"><i class="fa-solid fa-paper-plane"></i></button></div>
 </div>
 <div id="menu" class="admin hidden" style="display:flex;align-items:flex-end;background:rgba(0,0,0,.6)" onclick="fermerMenu()">
   <div style="background:#202c33;width:100%;padding:8px 16px 24px;border-radius:16px 16px 0 0" onclick="event.stopPropagation()">
@@ -393,7 +426,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
     <strong>Comptes</strong>
     <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="fermerAdmin()"></i>
   </div>
-  <div id="onglets" style="display:flex;gap:8px;padding:10px 12px;flex-wrap:wrap"></div>
+  <div id="onglets" style="display:flex;gap:8px;--g:8px;padding:10px 12px;flex-wrap:wrap"></div>
   <div id="liste"></div>
 </div>
 
@@ -442,8 +475,8 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 
 <style>#prive-av{width:40px;height:40px;font-size:18px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#2a3942;flex:none;font-weight:bold}#prive-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}</style><input type='file' id='ia-photo-input' accept='image/*' hidden onchange='changerPhotoIA(this)'><div id="prive" class="ecran hidden" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0b141a">
   <div class="entete">
-    <span style="display:flex;align-items:center;gap:14px"><i class="fa-solid fa-arrow-left" style="cursor:pointer" onclick="fermerPrive()"></i><span id="prive-av"></span><span style="display:flex;flex-direction:column"><strong id="prive-nom"></strong><small id="prive-statut" style="font-size:12px;opacity:.7"></small></span></span>
-    <span style="display:flex;align-items:center;gap:22px"><i class="fa-solid fa-video" style="cursor:pointer" onclick="alert('Appel vidéo bientôt disponible')"></i><span id="prive-appel"></span><i class="fa-solid fa-ellipsis-vertical" style="cursor:pointer;padding:0 4px" onclick="menuPrive()"></i></span>
+    <span style="display:flex;align-items:center;gap:14px;--g:14px"><i class="fa-solid fa-arrow-left" style="cursor:pointer" onclick="fermerPrive()"></i><span id="prive-av"></span><span style="display:flex;flex-direction:column"><strong id="prive-nom"></strong><small id="prive-statut" style="font-size:12px;opacity:.7"></small></span></span>
+    <span style="display:flex;align-items:center;gap:22px;--g:22px"><i class="fa-solid fa-video" style="cursor:pointer" onclick="alert('Appel vidéo bientôt disponible')"></i><span id="prive-appel"></span><i class="fa-solid fa-ellipsis-vertical" style="cursor:pointer;padding:0 4px" onclick="menuPrive()"></i></span>
   </div>
   <div id="prive-zone" class="zone" onscroll="var b=document.getElementById('prive-bas');b.style.display=(this.scrollHeight-this.scrollTop-this.clientHeight>300)?'flex':'none'"></div>
   <button id="prive-bas" onclick="var z=document.getElementById('prive-zone');z.scrollTo({top:z.scrollHeight,behavior:'smooth'})" style="display:none;position:absolute;right:14px;bottom:84px;z-index:6;width:46px;height:46px;border-radius:50%;border:0;background:#1f2c34;color:#e9edef;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.5)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6.5l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></button>
@@ -473,15 +506,15 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
       const o = document.createElement('div');
       o.id = 'ov-tel';
       o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#0d1117;z-index:9999;display:flex;flex-direction:column;overflow:auto;color:#11181c';
-      o.innerHTML = '<style>#ov-tel{background:rgba(4,8,18,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}@keyframes phUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}#ov-tel .phcard{animation:phUp .35s ease both}#ov-tel #ph:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.25)}#ov-tel #phok:active{transform:scale(.98)}#ov-tel #phback:active{background:#1e293b!important}#ov-tel #ph::placeholder{color:#64748b}</style><div style="width:100%;min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff"><div class="phcard" style="width:100%;max-width:380px;box-sizing:border-box;background:#0b1220;border:1px solid #1e293b;border-radius:20px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:26px"><div style="width:38px;height:38px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:1.1rem"><i class="fa-solid fa-tower-cell"></i></div><div style="font-weight:700;letter-spacing:.1em;font-size:.85rem;color:#cbd5e1">TÉLÉCOM RDC</div></div><h2 style="margin:0 0 8px;font-size:1.5rem;font-weight:700">Numéro de téléphone</h2><p style="margin:0 0 22px;color:#94a3b8;font-size:.92rem;line-height:1.5">Choisis ton pays, puis écris le numéro. Un seul compte par numéro.</p><label for="ph" style="display:block;color:#94a3b8;font-size:.78rem;font-weight:600;margin:0 2px 6px">Numéro</label><div style="display:flex;gap:8px"><button id="phpays" type="button" style="flex:0 0 auto;padding:0 12px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1.05rem;font-weight:600;display:flex;align-items:center;gap:6px"></button><div style="position:relative;flex:1;min-width:0"><input id="ph" type="tel" inputmode="numeric" value="" placeholder="812345678" autocomplete="tel-national" style="width:100%;box-sizing:border-box;padding:15px 40px 15px 14px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1.2rem;font-weight:600;letter-spacing:.04em;outline:none;margin:0"><i class="telok fa-solid fa-circle-check" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#22c55e;font-size:1.2rem;opacity:0;pointer-events:none"></i></div></div><div style="color:#64748b;font-size:.75rem;margin:8px 2px 0">Sans le 0 du début, par exemple 812345678</div><div id="pherr" style="color:#f87171;font-size:.85rem;min-height:22px;margin:8px 2px 10px"></div><button id="phok" style="width:100%;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 8px 20px rgba(37,99,235,.35)">Valider</button><button id="phback" style="width:100%;padding:13px;border:1px solid #243049;border-radius:12px;background:#0f172a;color:#cbd5e1;font-weight:600;font-size:.95rem;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px"><i class="fa-solid fa-arrow-left"></i> Retour</button><div style="color:#64748b;font-size:.75rem;text-align:center;margin-top:22px"><i class="fa-solid fa-lock"></i> Ton numéro reste privé</div></div></div>';
+      o.innerHTML = '<style>#ov-tel{background:rgba(4,8,18,.8)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}@keyframes phUp{from{opacity:0;transform:translateY(28px) scale(.97)}to{opacity:1;transform:none}}#ov-tel .phcard{animation:phUp .35s ease both}#ov-tel #ph:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.25)}#ov-tel #phok:active{transform:scale(.98)}#ov-tel #phback:active{background:#1e293b!important}#ov-tel #ph::placeholder{color:#64748b}</style><div style="width:100%;min-height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px;color:#fff"><div class="phcard" style="width:100%;max-width:380px;box-sizing:border-box;background:#0b1220;border:1px solid #1e293b;border-radius:20px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div style="display:flex;align-items:center;gap:10px;--g:10px;margin-bottom:26px"><div style="width:38px;height:38px;border-radius:10px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:1.1rem"><i class="fa-solid fa-tower-cell"></i></div><div style="font-weight:700;letter-spacing:.1em;font-size:.85rem;color:#cbd5e1">TÉLÉCOM RDC</div></div><h2 style="margin:0 0 8px;font-size:1.5rem;font-weight:700">Numéro de téléphone</h2><p style="margin:0 0 22px;color:#94a3b8;font-size:.92rem;line-height:1.5">Choisis ton pays, puis écris le numéro. Un seul compte par numéro.</p><label for="ph" style="display:block;color:#94a3b8;font-size:.78rem;font-weight:600;margin:0 2px 6px">Numéro</label><div style="display:flex;gap:8px;--g:8px"><button id="phpays" type="button" style="flex:0 0 auto;padding:0 12px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1.05rem;font-weight:600;display:flex;align-items:center;gap:6px;--g:6px"></button><div style="position:relative;flex:1;min-width:0"><input id="ph" type="tel" inputmode="numeric" value="" placeholder="812345678" autocomplete="tel-national" style="width:100%;box-sizing:border-box;padding:15px 40px 15px 14px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1.2rem;font-weight:600;letter-spacing:.04em;outline:none;margin:0"><i class="telok fa-solid fa-circle-check" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#22c55e;font-size:1.2rem;opacity:0;pointer-events:none"></i></div></div><div style="color:#64748b;font-size:.75rem;margin:8px 2px 0">Sans le 0 du début, par exemple 812345678</div><div id="pherr" style="color:#f87171;font-size:.85rem;min-height:22px;margin:8px 2px 10px"></div><button id="phok" style="width:100%;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-weight:700;font-size:1rem;box-shadow:0 8px 20px rgba(37,99,235,.35)">Valider</button><button id="phback" style="width:100%;padding:13px;border:1px solid #243049;border-radius:12px;background:#0f172a;color:#cbd5e1;font-weight:600;font-size:.95rem;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;--g:8px"><i class="fa-solid fa-arrow-left"></i> Retour</button><div style="color:#64748b;font-size:.75rem;text-align:center;margin-top:22px"><i class="fa-solid fa-lock"></i> Ton numéro reste privé</div></div></div>';
       document.body.appendChild(o);
       const PH_LISTE = 'AF:93,AL:355,DZ:213,AD:376,AO:244,AG:1,AR:54,AM:374,AU:61,AT:43,AZ:994,BS:1,BH:973,BD:880,BB:1,BY:375,BE:32,BZ:501,BJ:229,BT:975,BO:591,BA:387,BW:267,BR:55,BN:673,BG:359,BF:226,BI:257,KH:855,CM:237,CA:1,CV:238,CF:236,TD:235,CL:56,CN:86,CO:57,KM:269,CG:242,CD:243,CR:506,CI:225,HR:385,CU:53,CY:357,CZ:420,DK:45,DJ:253,DM:1,DO:1,EC:593,EG:20,SV:503,GQ:240,ER:291,EE:372,SZ:268,ET:251,FJ:679,FI:358,FR:33,GA:241,GM:220,GE:995,DE:49,GH:233,GR:30,GD:1,GT:502,GN:224,GW:245,GY:592,HT:509,HN:504,HK:852,HU:36,IS:354,IN:91,ID:62,IR:98,IQ:964,IE:353,IL:972,IT:39,JM:1,JP:81,JO:962,KZ:7,KE:254,KI:686,KW:965,KG:996,LA:856,LV:371,LB:961,LS:266,LR:231,LY:218,LI:423,LT:370,LU:352,MO:853,MG:261,MW:265,MY:60,MV:960,ML:223,MT:356,MH:692,MR:222,MU:230,MX:52,FM:691,MD:373,MC:377,MN:976,ME:382,MA:212,MZ:258,MM:95,NA:264,NR:674,NP:977,NL:31,NZ:64,NI:505,NE:227,NG:234,KP:850,MK:389,NO:47,OM:968,PK:92,PW:680,PS:970,PA:507,PG:675,PY:595,PE:51,PH:63,PL:48,PT:351,PR:1,QA:974,RO:40,RU:7,RW:250,KN:1,LC:1,VC:1,WS:685,SM:378,ST:239,SA:966,SN:221,RS:381,SC:248,SL:232,SG:65,SK:421,SI:386,SB:677,SO:252,ZA:27,KR:82,SS:211,ES:34,LK:94,SD:249,SR:597,SE:46,CH:41,SY:963,TW:886,TJ:992,TZ:255,TH:66,TL:670,TG:228,TO:676,TT:1,TN:216,TR:90,TM:993,TV:688,UG:256,UA:380,AE:971,GB:44,US:1,UY:598,UZ:998,VU:678,VA:39,VE:58,VN:84,YE:967,ZM:260,ZW:263,XK:383,RE:262,GP:590,MQ:596,GF:594,NC:687,PF:689'.split(',').map(x => x.split(':')).map(a => ({ c: a[0], d: a[1], n: nomPays(a[0]) })).sort((a, b) => a.c === 'CD' ? -1 : b.c === 'CD' ? 1 : a.n.localeCompare(b.n, 'fr'));
 o.dataset.dial = '243'; o.dataset.iso = 'CD';
-o.insertAdjacentHTML('beforeend', '<div id="phliste" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:#0b1220;z-index:10000;flex-direction:column;padding:16px 18px;box-sizing:border-box;color:#fff"><div style="display:flex;align-items:center;gap:10px"><button id="phferme" type="button" style="width:44px;height:44px;border:1px solid #243049;border-radius:12px;background:#0f172a;color:#cbd5e1;font-size:1rem"><i class="fa-solid fa-arrow-left"></i></button><input id="phrech" type="text" placeholder="Rechercher un pays" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1rem;outline:none"></div><div id="phlignes" style="flex:1;overflow:auto;margin-top:10px"></div></div>');
+o.insertAdjacentHTML('beforeend', '<div id="phliste" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:#0b1220;z-index:10000;flex-direction:column;padding:16px 18px;box-sizing:border-box;color:#fff"><div style="display:flex;align-items:center;gap:10px;--g:10px"><button id="phferme" type="button" style="width:44px;height:44px;border:1px solid #243049;border-radius:12px;background:#0f172a;color:#cbd5e1;font-size:1rem"><i class="fa-solid fa-arrow-left"></i></button><input id="phrech" type="text" placeholder="Rechercher un pays" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #243049;background:#111b2e;color:#fff;font-size:1rem;outline:none"></div><div id="phlignes" style="flex:1;overflow:auto;margin-top:10px"></div></div>');
 const phListe = o.querySelector('#phliste'), phRech = o.querySelector('#phrech'), phZone = o.querySelector('#phlignes');
 const phMaj = () => { o.querySelector('#phpays').innerHTML = drapeauPays(o.dataset.iso) + ' <span style="color:#94a3b8">+' + o.dataset.dial + '</span> <i class="fa-solid fa-chevron-down" style="font-size:.7rem;color:#64748b"></i>'; };
 const phOk = () => { const d = o.querySelector('#ph').value.replace(/\D/g,'').replace(/^0+/,''); const bon = o.dataset.dial === '243' ? /^[89][0-9]{8}$/.test(d) : /^[1-9][0-9]{7,14}$/.test(o.dataset.dial + d); o.querySelector('.telok').style.opacity = bon ? 1 : 0; };
-const phDessiner = q => { q = (q || '').toLowerCase().trim(); phZone.innerHTML = PH_LISTE.filter(x => !q || x.n.toLowerCase().indexOf(q) >= 0 || x.d.indexOf(q.replace('+','')) === 0).map(x => '<div data-c="' + x.c + '" data-d="' + x.d + '" style="display:flex;align-items:center;gap:12px;padding:13px 6px;border-bottom:1px solid #1e293b"><span style="font-size:1.3rem">' + drapeauPays(x.c) + '</span><span style="flex:1;font-size:.95rem">' + x.n + '</span><span style="color:#94a3b8;font-size:.9rem">+' + x.d + '</span></div>').join(''); };
+const phDessiner = q => { q = (q || '').toLowerCase().trim(); phZone.innerHTML = PH_LISTE.filter(x => !q || x.n.toLowerCase().indexOf(q) >= 0 || x.d.indexOf(q.replace('+','')) === 0).map(x => '<div data-c="' + x.c + '" data-d="' + x.d + '" style="display:flex;align-items:center;gap:12px;--g:12px;padding:13px 6px;border-bottom:1px solid #1e293b"><span style="font-size:1.3rem">' + drapeauPays(x.c) + '</span><span style="flex:1;font-size:.95rem">' + x.n + '</span><span style="color:#94a3b8;font-size:.9rem">+' + x.d + '</span></div>').join(''); };
 o.querySelector('#phpays').onclick = () => { phListe.style.display = 'flex'; phRech.value = ''; phDessiner(''); };
 o.querySelector('#phferme').onclick = () => { phListe.style.display = 'none'; };
 phRech.oninput = () => phDessiner(phRech.value);
@@ -693,10 +726,10 @@ function vpnOfficiel(){
     o=o||{};
     var x={}; try{ x=JSON.parse(o.cle||'{}')||{}; }catch(e){ x={}; }
     var inp='width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #23408f;background:#081124;color:#e9edef;font-size:1rem;outline:none';
-    var lab='display:flex;align-items:center;gap:8px;color:#9db8ff;font-size:.82rem;font-weight:600;margin:14px 0 6px 2px';
+    var lab='display:flex;align-items:center;gap:8px;--g:8px;color:#9db8ff;font-size:.82rem;font-weight:600;margin:14px 0 6px 2px';
     var hint='color:#6f84b8;font-size:.74rem;margin:5px 0 0 2px;line-height:1.35';
     var card='background:rgba(59,130,246,.07);border:1px solid #1e3a8a;border-radius:18px;padding:4px 14px 16px;margin-bottom:14px';
-    var tit='display:flex;align-items:center;gap:10px;color:#60a5fa;font-weight:800;font-size:.78rem;letter-spacing:.09em;margin-top:14px';
+    var tit='display:flex;align-items:center;gap:10px;--g:10px;color:#60a5fa;font-weight:800;font-size:.78rem;letter-spacing:.09em;margin-top:14px';
     var champ=function(id,ico,label,ph,val,aide,extra){
       return '<div style="'+lab+'"><i class="fa-solid '+ico+'" style="width:16px;text-align:center"></i>'+label+'</div>'
         +'<input id="'+id+'" placeholder="'+ph+'" value="'+vpnEsc(val||'')+'" '+(extra||'')+'autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+'">'
@@ -708,7 +741,7 @@ function vpnOfficiel(){
     d.onclick=function(e){ if(e.target===d){ d.remove(); } };
     d.innerHTML='<div style="width:100%;box-sizing:border-box;padding:10px 18px 24px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#10224f,#0b1530 40%);max-height:92%;overflow:auto;box-shadow:0 -10px 40px rgba(29,78,216,.35)">'
       +'<div style="width:44px;height:5px;border-radius:3px;background:#2b3f7a;margin:4px auto 16px"></div>'
-      +'<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">'
+      +'<div style="display:flex;align-items:center;gap:14px;--g:14px;margin-bottom:6px">'
         +'<div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#3b82f6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;box-shadow:0 0 20px rgba(59,130,246,.5)"><i class="fa-solid fa-shield-halved"></i></div>'
         +'<div><div style="font-size:1.2rem;font-weight:800;color:#e9edef">Serveur officiel</div>'
         +'<div style="font-size:.78rem;color:#8fa6dd">Réservé à l’administrateur suprême</div></div></div>'
@@ -721,7 +754,7 @@ function vpnOfficiel(){
       +'<div style="'+card+'">'
         +'<div style="'+tit+'"><i class="fa-solid fa-key"></i>XRAY</div>'
         +'<div style="'+lab+'"><i class="fa-solid fa-lock" style="width:16px;text-align:center"></i>UUID</div>'
-        +'<div style="display:flex;gap:8px"><input id="vo-uuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="'+vpnEsc(x.uuid||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
+        +'<div style="display:flex;gap:8px;--g:8px"><input id="vo-uuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="'+vpnEsc(x.uuid||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
         +'<button onclick="voGenererUuid()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
         +'<div style="'+hint+'">Le mot de passe de ton serveur : le même UUID doit être sur le serveur.</div>'
         +champ('vo-sni','fa-shield','SNI','mon-domaine.com',x.sni,'Le nom de domaine du certificat TLS (souvent le même que l’adresse).')
@@ -750,7 +783,7 @@ function rendreServices(){
       +'<input id="'+id+'" value="'+vpnEsc(val)+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #1e3a8a;background:#0b1530;color:#e9edef;font-size:1rem"></div>';
   };
   var carte=function(icone,titre,sous,perso){
-    return '<div style="display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px;border-radius:18px;background:#fff;border:2px solid #2f4fd8;box-shadow:0 4px 14px rgba(47,79,216,.35)">'
+    return '<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:12px;margin-bottom:12px;border-radius:18px;background:#fff;border:2px solid #2f4fd8;box-shadow:0 4px 14px rgba(47,79,216,.35)">'
       +'<div style="width:48px;height:48px;border-radius:50%;background:#e8eeff;display:flex;align-items:center;justify-content:center;color:#1e40af;font-size:1.5rem"><i class="fa-solid '+icone+'"></i></div>'
       +'<div style="flex:1;min-width:0"><div style="color:#0b1b5e;font-weight:800;font-size:1.05rem">'+titre+'</div><div style="color:#555;font-weight:600">'+sous+'</div></div>'
       +(perso?'<div onclick="vpnOuvrir()" style="text-align:center;padding:8px 12px;border-radius:14px;background:#e8eeff;color:#1e40af;font-weight:700;font-size:.8rem;cursor:pointer"><i class="fa-solid fa-gear" style="font-size:1.3rem;display:block"></i>Personnalisé</div>':'')+'</div>';
@@ -767,9 +800,9 @@ function rendreServices(){
     +'<div><i class="fa-solid fa-cloud-arrow-down"></i> <span id="vpn-down">0</span></div></div>'
     +carte('fa-earth-africa','Auto Server',a?vpnEsc(a.nom||'Serveur par défaut'):'Aucun serveur disponible',false)
     +carte('fa-server',vpnEsc(s.nom||'Mon serveur'),s.ip?vpnEsc(s.ip+':'+s.port):'Aucun serveur',true)
-    +'<div style="display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:18px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.6rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
+    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:18px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.6rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
     +'<div style="text-align:center;margin:10px 0 22px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div></div>'
-    +'<div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#fff;color:#0b1b5e">'
+    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;border-radius:20px;background:#fff;color:#0b1b5e">'
     +'<i class="fa-solid fa-stopwatch" style="font-size:2.2rem;color:#1d4ed8"></i>'
     +'<div style="flex:1"><div style="color:#1d4ed8;font-weight:700">Temps restant</div><div id="vpn-reste" style="font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'
     +'<div onclick="vpnAjouter()" style="padding:12px 14px;border-radius:14px;background:#e11d1d;color:#fff;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> Ajouter Durée</div></div>'
@@ -1327,7 +1360,7 @@ function avLocalNet(chemin, urlPub){
     const url = URL.createObjectURL(blob);
     const ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;';
-    ov.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:70%;border-radius:12px;object-fit:contain"><div id="apercu-barre" style="display:flex;gap:16px;margin-top:20px;width:100%;max-width:360px"><button id="apercu-non" style="flex:1;padding:14px;border:0;border-radius:24px;background:#444;color:#fff;font-size:16px">Annuler</button><button id="apercu-oui" style="flex:1;padding:14px;border:0;border-radius:24px;background:#00a884;color:#fff;font-size:16px">Envoyer</button></div>';
+    ov.innerHTML = '<img src="' + url + '" style="max-width:100%;max-height:70%;border-radius:12px;object-fit:contain"><div id="apercu-barre" style="display:flex;gap:16px;--g:16px;margin-top:20px;width:100%;max-width:360px"><button id="apercu-non" style="flex:1;padding:14px;border:0;border-radius:24px;background:#444;color:#fff;font-size:16px">Annuler</button><button id="apercu-oui" style="flex:1;padding:14px;border:0;border-radius:24px;background:#00a884;color:#fff;font-size:16px">Envoyer</button></div>';
     document.body.appendChild(ov);
     const fermer = () => { URL.revokeObjectURL(url); ov.remove(); };
     document.getElementById('apercu-non').onclick = fermer;
@@ -1345,7 +1378,7 @@ function avLocalNet(chemin, urlPub){
   function apercuVocal(blob) {
     var url = URL.createObjectURL(blob);
     var f = document.createElement('div');
-    f.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px';
+    f.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;--g:18px;padding:20px';
     var t = document.createElement('div');
     t.style.cssText = 'color:#fff;font-size:18px';
     t.textContent = '🎤 Message vocal';
@@ -1353,7 +1386,7 @@ function avLocalNet(chemin, urlPub){
     a.src = url; a.controls = true;
     a.style.cssText = 'width:100%;max-width:340px';
     var r = document.createElement('div');
-    r.style.cssText = 'display:flex;gap:14px';
+    r.style.cssText = 'display:flex;gap:14px;--g:14px';
     var bA = document.createElement('button');
     bA.textContent = 'Annuler';
     bA.style.cssText = 'padding:12px 24px;border:0;border-radius:24px;background:#444;color:#fff;font-size:16px';
@@ -1591,7 +1624,7 @@ function avLocalNet(chemin, urlPub){
   function transfNom(id) { const p = tels[id] || annuaire[id] || {}; return p.nom || ''; }
   function transfLigne(id, nom) {
     const av = id === '__groupe__' ? '<div style="width:44px;height:44px;border-radius:50%;background:#1f2c34;display:flex;align-items:center;justify-content:center;font-size:20px">👥</div>' : avatarDe(id, nom);
-    return '<div class="ligne" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" data-id="' + esc(id) + '" onclick="transfCocher(this.dataset.id)"><div style="display:flex;align-items:center;gap:10px">' + av + '<div>' + esc(nom) + '</div></div><span class="kc-rond' + (transfSel[id] ? ' on' : '') + '"></span></div>';
+    return '<div class="ligne" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between" data-id="' + esc(id) + '" onclick="transfCocher(this.dataset.id)"><div style="display:flex;align-items:center;gap:10px;--g:10px">' + av + '<div>' + esc(nom) + '</div></div><span class="kc-rond' + (transfSel[id] ? ' on' : '') + '"></span></div>';
   }
   async function transfConstruire(l) {
     transfSel = {};
@@ -1769,7 +1802,7 @@ function kcInfos(m){
   o=document.createElement('div'); o.id='kc-info';
   o.style.cssText='position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
   o.onclick=function(){ o.remove(); };
-  o.innerHTML='<div style="background:#202c33;color:#e9edef;border-radius:16px;padding:18px 22px;min-width:240px"><div style="font-weight:700;margin-bottom:10px">Infos du message</div>'+rows.map(function(r){ return '<div style="display:flex;justify-content:space-between;gap:24px;padding:6px 0"><span style="opacity:.7">'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join('')+'</div>';
+  o.innerHTML='<div style="background:#202c33;color:#e9edef;border-radius:16px;padding:18px 22px;min-width:240px"><div style="font-weight:700;margin-bottom:10px">Infos du message</div>'+rows.map(function(r){ return '<div style="display:flex;justify-content:space-between;gap:24px;--g:24px;padding:6px 0"><span style="opacity:.7">'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join('')+'</div>';
   document.body.appendChild(o);
 }
 async function kcInsTransf(table, o){
@@ -1924,7 +1957,7 @@ var kcEcritTi=setInterval(function(){ kcEcritInit(); if(window.kcEcritRecv) clea
     st.textContent =
       '#prive-zone .rang.kc-sel,#zone .rang.kc-sel{background:rgba(0,168,132,.22);box-shadow:0 0 0 100vw rgba(0,168,132,.22);clip-path:inset(-3px -100vw -16px -100vw)}' +
       '#kc-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;display:none}' +
-      '#kc-haut{position:fixed;left:0;right:0;top:0;z-index:100002;display:none;align-items:center;gap:6px;background:#111b21;color:#e9edef;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.5);animation:kc-arrive .18s ease-out}' +
+      '#kc-haut{position:fixed;left:0;right:0;top:0;z-index:100002;display:none;align-items:center;gap:6px;--g:6px;background:#111b21;color:#e9edef;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;box-shadow:0 2px 8px rgba(0,0,0,.5);animation:kc-arrive .18s ease-out}' +
       '#kc-haut button{background:none;border:0;color:#e9edef;padding:10px;width:auto;margin:0;display:flex;align-items:center;border-radius:50%}' +
       '#kc-haut button:active{background:rgba(255,255,255,.12)}' +
       '#kc-haut .kc-n{font-size:1.25rem;font-weight:600;flex:1;padding-left:6px}' +
@@ -2311,9 +2344,9 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     e.appendChild(haut);
     e.appendChild(avatar());
     var bas = document.createElement('div');
-    bas.style.cssText = 'width:100%;max-width:420px;box-sizing:border-box;background:#111b21;border-radius:32px;padding:26px 12px;display:flex;justify-content:space-around;align-items:flex-start;gap:8px';
+    bas.style.cssText = 'width:100%;max-width:420px;box-sizing:border-box;background:#111b21;border-radius:32px;padding:26px 12px;display:flex;justify-content:space-around;align-items:flex-start;gap:8px;--g:8px';
     boutons.forEach(function(x){
-      var col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;min-width:84px';
+      var col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;--g:8px;min-width:84px';
       var b = document.createElement('button');
       b.style.cssText = 'border:0;border-radius:50%;width:68px;height:68px;font-size:1.5rem;color:#fff;background:' + x.c;
       b.innerHTML = '<i class="fa-solid ' + x.i + '"></i>';
@@ -2646,7 +2679,7 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
       var repondu = !!a.rep, manque = !sortant && !repondu;
       var nom = nomDe(autre);
       var ligne = document.createElement('div');
-      ligne.style.cssText = 'display:flex;align-items:center;gap:14px;padding:10px 16px;cursor:pointer';
+      ligne.style.cssText = 'display:flex;align-items:center;gap:14px;--g:14px;padding:10px 16px;cursor:pointer';
       var av = document.createElement('div');
       av.style.cssText = 'width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#2a3942;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:600;color:#e9edef';
       var ok = false;
@@ -2753,8 +2786,8 @@ function ouvrirParametres(){
   var admin = (typeof moi !== 'undefined' && moi && moi.is_supreme);
   var bt = 'padding:12px;font-size:15px;border:0;border-radius:8px;color:#e9edef;background:#202c33;cursor:pointer;';
   var ti = 'color:#8696a0;font-size:.75rem;font-weight:700;letter-spacing:.06em;margin:20px 0 8px';
-  var ca = 'background:#111b21;border:1px solid #202c33;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px';
-  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="pm-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Paramètres</div>' +
+  var ca = 'background:#111b21;border:1px solid #202c33;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;--g:10px';
+  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="pm-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Paramètres</div>' +
     '<div style="padding:0 16px 32px">' +
     '<div style="' + ti + '">COMPTE</div>' +
       '<div style="' + ca + '">' +
@@ -2762,17 +2795,17 @@ function ouvrirParametres(){
       '</div>' +
       '<div style="' + ti + '">STOCKAGE ET DONNÉES</div>' +
       '<div style="' + ca + '">' +
-      '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span>📥 Télécharger les fichiers automatiquement<br><small style="color:#8696a0">Fichiers récents de moins de 10 Mo</small></span><input id="pm-auto" type="checkbox" style="width:22px;height:22px"></label>' +
+      '<label style="display:flex;align-items:center;justify-content:space-between;gap:12px;--g:12px"><span>📥 Télécharger les fichiers automatiquement<br><small style="color:#8696a0">Fichiers récents de moins de 10 Mo</small></span><input id="pm-auto" type="checkbox" style="width:22px;height:22px"></label>' +
       '</div>' +
       '<div style="' + ti + '">ARRIÈRE-PLAN</div>' +
     '<div style="' + ca + '">' +
       '<div id="pm-apercu" style="height:140px;border-radius:10px;border:1px solid #202c33;background:var(--fond) center / cover no-repeat"></div>' +
-      '<div style="display:flex;gap:8px"><button id="pm-choisir" style="flex:1;' + bt + '">Choisir une image</button><button id="pm-defaut" style="flex:1;' + bt + '">Fond par défaut</button></div>' +
+      '<div style="display:flex;gap:8px;--g:8px"><button id="pm-choisir" style="flex:1;' + bt + '">Choisir une image</button><button id="pm-defaut" style="flex:1;' + bt + '">Fond par défaut</button></div>' +
       '<input id="pm-fichier" type="file" accept="image/*" hidden><div id="pm-err" style="color:#ff6b6b;font-size:.85rem"></div>' +
     '</div>' +
     (admin ? '<div style="' + ti + '">NOM ET LOGO DE L\'APP</div><div style="' + ca + '">' +
       '<input id="rg-nom" type="text" placeholder="Nom de l\'app" style="padding:12px;font-size:16px;border-radius:8px;border:0;background:#202c33;color:#e9edef">' +
-      '<div style="display:flex;align-items:center;gap:12px"><img id="rg-apercu" style="width:56px;height:56px;border-radius:12px;object-fit:cover;background:#202c33"><input id="rg-fichier" type="file" accept="image/*" style="flex:1;min-width:0;color:#8696a0"></div>' +
+      '<div style="display:flex;align-items:center;gap:12px;--g:12px"><img id="rg-apercu" style="width:56px;height:56px;border-radius:12px;object-fit:cover;background:#202c33"><input id="rg-fichier" type="file" accept="image/*" style="flex:1;min-width:0;color:#8696a0"></div>' +
       '<div id="rg-err" style="font-size:.85rem"></div>' +
       '<button id="rg-ok" style="' + bt + 'background:#00a884;color:#fff">Enregistrer</button></div>' +
       '<div id="pm-ia"></div>' : '') +
@@ -2827,13 +2860,13 @@ async function chargerReglagesIA(zone){
     ['ia_prive', 'IA en privé', 'Les membres peuvent lui écrire en privé'],
     ['ia_court', 'Réponses courtes', '3 phrases au maximum']
   ];
-  var css = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;background:#111b21;border:1px solid #202c33;border-radius:12px';
+  var css = 'display:flex;align-items:center;justify-content:space-between;gap:12px;--g:12px;padding:12px;background:#111b21;border:1px solid #202c33;border-radius:12px';
   var h = '<div style="color:#00a884;font-size:.8rem;font-weight:700;margin-top:12px">🤖 INTELLIGENCE ARTIFICIELLE</div>';
   lignes.forEach(function(l){
     h += '<div style="' + css + '"><div><div style="font-weight:600">' + l[1] + '</div><div style="font-size:.75rem;color:#8696a0">' + l[2] + '</div></div>' +
       '<div class="ia-sw" data-cle="' + l[0] + '" style="width:46px;height:26px;border-radius:13px;position:relative;cursor:pointer;flex:none"><div style="position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s"></div></div></div>';
   });
-  h += '<div style="' + css + ';flex-direction:column;align-items:stretch"><div><div style="font-weight:600">Temps d\'attente</div><div style="font-size:.75rem;color:#8696a0">Minutes avant que l\'IA réponde seule</div></div><div style="display:flex;gap:8px">';
+  h += '<div style="' + css + ';flex-direction:column;align-items:stretch"><div><div style="font-weight:600">Temps d\'attente</div><div style="font-size:.75rem;color:#8696a0">Minutes avant que l\'IA réponde seule</div></div><div style="display:flex;gap:8px;--g:8px">';
   [1,2,3,5].forEach(function(n){ h += '<button class="ia-delai" data-n="' + n + '" style="flex:1;padding:10px;border:0;border-radius:8px;color:#fff;font-size:16px">' + n + ' min</button>'; });
   h += '</div></div><div id="ia-msg" style="font-size:.85rem;min-height:18px"></div>';
   zone.innerHTML = h;
@@ -2869,8 +2902,8 @@ function ouvrirOutils(){
       '<div style="width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:#1d2b33;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#00a884"><i class="fa-solid ' + ic + '"></i></div>' +
       '<div style="font-weight:700">' + nom + '</div></div>';
   }
-  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ou-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Outils</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px">' + carte('ou-c-retrait', 'fa-wallet', 'Retrait') + carte('ou-c-notes', 'fa-note-sticky', 'Bloc-notes') + carte('ou-c-suivi', 'fa-chart-line', 'Suivi') + carte('ou-c-trades', 'fa-book', 'Trades') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-epargne', 'fa-piggy-bank', 'Épargne PC') : '') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-reveil', 'fa-dumbbell', 'Réveil') : '') + '</div>';
+  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ou-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Outils</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;--g:12px;padding:16px">' + carte('ou-c-retrait', 'fa-wallet', 'Retrait') + carte('ou-c-notes', 'fa-note-sticky', 'Bloc-notes') + carte('ou-c-suivi', 'fa-chart-line', 'Suivi') + carte('ou-c-trades', 'fa-book', 'Trades') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-epargne', 'fa-piggy-bank', 'Épargne PC') : '') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-reveil', 'fa-dumbbell', 'Réveil') : '') + '</div>';
   document.body.appendChild(o);
   o.querySelector('#ou-retour').onclick = function(){ o.remove(); };
   o.querySelector('#ou-c-retrait').onclick = function(){ ouvrirRetrait(); };
@@ -2903,14 +2936,14 @@ function rvPt(kps, nom){ for (var i=0;i<kps.length;i++) if (kps[i].name===nom) r
 function ouvrirReveil(){
   var o = document.createElement('div');
   o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:radial-gradient(circle at 50% 0%,#0d2a35,#070d14 70%);color:#e9edef;font-family:monospace;overflow:auto';
-  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="rv-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Réveil (admin)</div>' +
+  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="rv-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Réveil (admin)</div>' +
     '<div style="display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:0 24px">' +
       '<div id="rv-compteur" style="font-size:2.4rem;font-weight:700;color:#00e5ff;margin-bottom:10px">0 / 10</div>' +
       '<div style="position:relative;width:100%;max-width:320px">' +
         '<video id="rv-video" autoplay playsinline muted style="width:100%;border-radius:16px;background:#000;transform:scaleX(-1)"></video>' +
         '<canvas id="rv-canvas" style="position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;transform:scaleX(-1)"></canvas>' +
       '</div>' +
-      '<div style="display:flex;gap:10px;width:100%;max-width:320px;margin-top:14px">' +
+      '<div style="display:flex;gap:10px;--g:10px;width:100%;max-width:320px;margin-top:14px">' +
         '<button id="rv-cal-haut" style="flex:1;padding:12px;border-radius:12px;border:1px solid #00e5ff;background:transparent;color:#00e5ff;font-weight:700">1. Position haute</button>' +
         '<button id="rv-cal-bas" style="flex:1;padding:12px;border-radius:12px;border:1px solid #ffb648;background:transparent;color:#ffb648;font-weight:700">2. Position basse</button>' +
       '</div>' +
@@ -2985,7 +3018,7 @@ function ouvrirTrades(){
   function echap(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function vue(){
     var noms = [['journal', 'Journal'], ['outils', 'Outils'], ['idees', 'Idées']];
-    var h = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #00e5ff55;font-size:1.2rem;font-weight:700;letter-spacing:3px;text-shadow:0 0 8px #00e5ff"><i id="tr-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>TRADES</div><div style="display:flex;gap:8px;padding:10px 16px">';
+    var h = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;border-bottom:1px solid #00e5ff55;font-size:1.2rem;font-weight:700;letter-spacing:3px;text-shadow:0 0 8px #00e5ff"><i id="tr-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>TRADES</div><div style="display:flex;gap:8px;--g:8px;padding:10px 16px">';
     for (var i = 0; i < noms.length; i++) {
       var on = noms[i][0] === onglet;
       h += '<div class="tr-tab" data-t="' + noms[i][0] + '" style="flex:1;text-align:center;padding:9px 0;border-radius:10px;cursor:pointer;border:1px solid ' + (on ? '#00e5ff' : '#1c3a45') + ';color:' + (on ? '#00e5ff' : '#8696a0') + ';box-shadow:' + (on ? '0 0 12px #00e5ff55' : 'none') + '">' + noms[i][1] + '</div>';
@@ -3010,10 +3043,10 @@ function trVueJournal(corps, c){
     return '<div style="flex:1;padding:10px 4px;text-align:center;border-radius:12px;border:1px solid ' + coul + '55;background:#0a1a22;box-shadow:0 0 10px ' + coul + '22"><div style="font-size:.65rem;color:#8696a0">' + titre + '</div><div style="font-size:1.1rem;font-weight:700;color:' + coul + ';text-shadow:0 0 6px ' + coul + '">' + val + '</div></div>';
   }
   var ch = 'width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid #1c3a45;background:#060f15;color:#e9edef;font-family:monospace';
-  var h = '<div style="display:flex;gap:8px;margin-bottom:12px">' + boite('TRADES', n, '#00e5ff') + boite('GAGNÉS', taux + '%', '#00ff9d') + boite('BILAN $', (pnl >= 0 ? '+' : '') + pnl.toFixed(2), pnl >= 0 ? '#00ff9d' : '#ff4d6d') + '</div>';
+  var h = '<div style="display:flex;gap:8px;--g:8px;margin-bottom:12px">' + boite('TRADES', n, '#00e5ff') + boite('GAGNÉS', taux + '%', '#00ff9d') + boite('BILAN $', (pnl >= 0 ? '+' : '') + pnl.toFixed(2), pnl >= 0 ? '#00ff9d' : '#ff4d6d') + '</div>';
   h += '<div style="padding:12px;border-radius:14px;border:1px solid #00e5ff55;background:#0a1a22;margin-bottom:14px">' +
-    '<div style="display:flex;gap:8px"><select id="tj-sens" style="' + ch + '"><option>Achat</option><option>Vente</option></select><input id="tj-paire" value="EUR/USD OTC" style="' + ch + '"></div>' +
-    '<div style="display:flex;gap:8px"><input id="tj-mise" type="number" placeholder="Mise $" style="' + ch + '"><input id="tj-pay" type="number" placeholder="Gain %" value="92" style="' + ch + '"></div>' +
+    '<div style="display:flex;gap:8px;--g:8px"><select id="tj-sens" style="' + ch + '"><option>Achat</option><option>Vente</option></select><input id="tj-paire" value="EUR/USD OTC" style="' + ch + '"></div>' +
+    '<div style="display:flex;gap:8px;--g:8px"><input id="tj-mise" type="number" placeholder="Mise $" style="' + ch + '"><input id="tj-pay" type="number" placeholder="Gain %" value="92" style="' + ch + '"></div>' +
     '<select id="tj-res" style="' + ch + '"><option value="1">Gagné</option><option value="0">Perdu</option></select>' +
     '<input id="tj-raison" placeholder="Pourquoi ce trade ?" style="' + ch + '">' +
     '<div id="tj-ok" style="text-align:center;padding:11px;border-radius:10px;background:linear-gradient(90deg,#00e5ff,#00ff9d);color:#031016;font-weight:700;cursor:pointer">ENREGISTRER</div></div>';
@@ -3050,10 +3083,10 @@ function trVueOutils(corps, c){
   var h = carte('SEUIL DE RENTABILITÉ',
     '<input id="to-pay" type="number" placeholder="Gain % (ex 92)" value="92" style="' + ch + '"><div id="to-seuil" style="color:#00ff9d;font-weight:700"></div><div style="font-size:.75rem;color:#8696a0;margin-top:4px">Sous ce taux de trades gagnés, tu perds ton argent.</div>');
   h += carte('GESTION DU RISQUE',
-    '<input id="to-cap" type="number" placeholder="Ton capital $" style="' + ch + '"><div style="display:flex;gap:8px"><input id="to-ris" type="number" placeholder="Risque/trade %" value="2" style="' + ch + '"><input id="to-jour" type="number" placeholder="Perte max/jour %" value="5" style="' + ch + '"></div><div id="to-risque" style="line-height:1.7"></div>');
+    '<input id="to-cap" type="number" placeholder="Ton capital $" style="' + ch + '"><div style="display:flex;gap:8px;--g:8px"><input id="to-ris" type="number" placeholder="Risque/trade %" value="2" style="' + ch + '"><input id="to-jour" type="number" placeholder="Perte max/jour %" value="5" style="' + ch + '"></div><div id="to-risque" style="line-height:1.7"></div>');
   var cases = '';
   for (var i = 0; i < liste.length; i++) {
-    cases += '<label style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input type="checkbox" class="to-chk">' + liste[i] + '</label>';
+    cases += '<label style="display:flex;gap:10px;--g:10px;align-items:center;margin-bottom:8px"><input type="checkbox" class="to-chk">' + liste[i] + '</label>';
   }
   h += carte('AVANT CHAQUE TRADE', cases + '<div id="to-pret" style="font-weight:700;margin-top:6px"></div>');
   corps.innerHTML = h;
@@ -3131,7 +3164,7 @@ function ouvrirBlocNotes(){
       localStorage.removeItem('kc_blocnotes');
     }
   } catch (e) {}
-  var EN = 'display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700';
+  var EN = 'display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700';
   var o = document.createElement('div');
   o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#0b141a;z-index:10000;display:flex;flex-direction:column;color:#e9edef';
   document.body.appendChild(o);
@@ -3225,7 +3258,7 @@ function ouvrirEpargne(){
     var d = new Date(), n = 0, r = reste;
     if (!fait) d.setDate(d.getDate() - 1);
     while (r > 0 && n < 5000) { d.setDate(d.getDate() + 1); r -= (d.getDay() === 0 ? 2 : 1); n++; }
-    h = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ep-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i><span style="flex:1">Épargne PC 💻</span></div>';
+    h = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ep-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i><span style="flex:1">Épargne PC 💻</span></div>';
     h += '<div style="flex:1;overflow:auto;padding:14px 16px">';
     h += '<div style="' + CARTE + '"><div style="' + PETIT + '">Épargné pour le PC</div><div style="font-size:2rem;font-weight:800;margin:4px 0">' + num(tot) + ' $ <span style="font-size:1rem;font-weight:400;color:#8696a0">sur ' + num(S.obj) + ' $</span></div><div style="height:12px;border-radius:6px;background:#202c33;overflow:hidden;margin:10px 0 6px"><div style="height:100%;width:' + p + '%;background:' + VERT + '"></div></div><div style="font-size:.85rem;color:#aebac1">' + num(p) + ' % atteint · reste ' + num(reste) + ' $</div></div>';
     if (reste > 0) {
@@ -3233,7 +3266,7 @@ function ouvrirEpargne(){
     } else {
       h += '<div style="' + CARTE + ';text-align:center;font-weight:700;color:' + VERT + '">🎉 Objectif atteint, le PC est à toi !</div>';
     }
-    h += '<div style="' + CARTE + '"><div id="ep-jour" style="' + BTN + ';background:' + (fait ? '#202c33' : VERT) + '">' + (fait ? '✅ Déjà fait ce jour (ajouter encore ' + jour + ' $)' : '➕ Épargne du jour : ' + jour + ' $') + '</div><div style="display:flex;gap:8px;margin-top:12px"><input id="ep-m" type="number" inputmode="decimal" placeholder="Autre montant en $" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #202c33;background:#0b141a;color:#e9edef;font-size:1rem"><div id="ep-add" style="' + BTN + '">Ajouter</div></div><div style="' + PETIT + ';margin-top:10px">Première fois : ajoute ici le montant déjà mis de côté.</div></div>';
+    h += '<div style="' + CARTE + '"><div id="ep-jour" style="' + BTN + ';background:' + (fait ? '#202c33' : VERT) + '">' + (fait ? '✅ Déjà fait ce jour (ajouter encore ' + jour + ' $)' : '➕ Épargne du jour : ' + jour + ' $') + '</div><div style="display:flex;gap:8px;--g:8px;margin-top:12px"><input id="ep-m" type="number" inputmode="decimal" placeholder="Autre montant en $" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #202c33;background:#0b141a;color:#e9edef;font-size:1rem"><div id="ep-add" style="' + BTN + '">Ajouter</div></div><div style="' + PETIT + ';margin-top:10px">Première fois : ajoute ici le montant déjà mis de côté.</div></div>';
     var lst = S.v.slice().sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; }).slice(0, 15);
     if (lst.length) {
       h += '<div style="' + CARTE + ';padding:6px 14px"><div style="font-weight:700;margin:8px 0">Versements</div>';
@@ -3375,7 +3408,7 @@ window.grandGraphique = function(S0){
   o.id = 'gg-ecran';
   o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99990;background:#0b141a;color:#e9edef;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none';
   o.innerHTML =
-    '<div style="display:flex;align-items:flex-start;gap:6px;padding:10px 14px 4px">' +
+    '<div style="display:flex;align-items:flex-start;gap:6px;--g:6px;padding:10px 14px 4px">' +
       '<div data-a="x" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer">←</div>' +
       '<div style="flex:1;min-width:0"><div style="font-size:.75rem;color:#8696a0">Mon solde</div>' +
       '<div id="gg-val" style="font-size:1.7rem;font-weight:800;line-height:1.15"></div>' +
@@ -3383,9 +3416,9 @@ window.grandGraphique = function(S0){
       '<div id="gg-dt" style="font-size:.72rem;color:#8696a0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div></div>' +
     '</div>' +
     '<div style="flex:1;min-height:0;position:relative"><canvas id="gg-cv" style="position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none"></canvas></div>' +
-    '<div style="padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px">' +
-      '<div style="display:flex;gap:6px">' + bt('1', '1J', 1) + bt('7', '7J', 1) + bt('30', '1M', 1) + bt('91', '3M', 1) + bt('365', '1A', 1) + bt('all', 'Tout', 1) + '</div>' +
-      '<div style="display:flex;gap:6px">' + bt('out', '−') + bt('in', '+') + bt('now', 'Aujourd’hui') + '</div>' +
+    '<div style="padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;--g:8px">' +
+      '<div style="display:flex;gap:6px;--g:6px">' + bt('1', '1J', 1) + bt('7', '7J', 1) + bt('30', '1M', 1) + bt('91', '3M', 1) + bt('365', '1A', 1) + bt('all', 'Tout', 1) + '</div>' +
+      '<div style="display:flex;gap:6px;--g:6px">' + bt('out', '−') + bt('in', '+') + bt('now', 'Aujourd’hui') + '</div>' +
     '</div>';
   document.body.appendChild(o);
   var cv = o.querySelector('#gg-cv'), ctx = cv.getContext('2d');
@@ -3772,7 +3805,7 @@ function ouvrirSuivi(){
       var c = champs[i];
       h += '<div style="' + PETIT + ';margin:8px 0 4px">' + c.label + '</div><input id="fe-' + i + '" type="' + (c.type || 'text') + '" ' + (c.mode ? 'inputmode="' + c.mode + '" ' : '') + 'placeholder="' + (c.ph || '') + '" style="width:100%;box-sizing:border-box;padding:12px 14px;font-size:16px;border-radius:12px;border:1px solid #202c33;background:#0b141a;color:#e9edef;outline:none">';
     }
-    h += '<div id="fe-err" style="color:' + ROUGE + ';font-size:.85rem;min-height:20px;margin-top:8px"></div><div style="display:flex;gap:10px"><button id="fe-non" style="flex:1;padding:13px;border:0;border-radius:12px;font-size:15px;color:#e9edef;background:#202c33">Annuler</button><button id="fe-ok" style="flex:2;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#fff;background:' + VERT + '">' + bouton + '</button></div></div>';
+    h += '<div id="fe-err" style="color:' + ROUGE + ';font-size:.85rem;min-height:20px;margin-top:8px"></div><div style="display:flex;gap:10px;--g:10px"><button id="fe-non" style="flex:1;padding:13px;border:0;border-radius:12px;font-size:15px;color:#e9edef;background:#202c33">Annuler</button><button id="fe-ok" style="flex:2;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:700;color:#fff;background:' + VERT + '">' + bouton + '</button></div></div>';
     f.innerHTML = h;
     o.appendChild(f);
     var ins = [];
@@ -3807,14 +3840,14 @@ function ouvrirSuivi(){
     var ancien = o.querySelector('#su-corps'), pos = ancien ? ancien.scrollTop : 0;
     var st = statsMois(mc), solde = soldeActuel(), i, h;
     var pct = st.debut > 0 ? ' (' + (st.net >= 0 ? '+' : '−') + num(Math.abs(st.net / st.debut * 100)) + ' %)' : '';
-    h = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="su-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i><span style="flex:1">Suivi</span><span id="su-dev" style="font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:20px;background:#202c33;cursor:pointer">' + S.devise + '</span></div>';
+    h = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="su-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i><span style="flex:1">Suivi</span><span id="su-dev" style="font-size:.8rem;font-weight:700;padding:6px 12px;border-radius:20px;background:#202c33;cursor:pointer">' + S.devise + '</span></div>';
     h += '<div id="su-corps" style="flex:1;overflow:auto;padding:14px 16px">';
     h += '<div style="' + CARTE + '"><div style="' + PETIT + '">Mon solde (tous mes biens)</div><div style="font-size:2rem;font-weight:800;margin:4px 0">' + mt(solde) + '</div><div style="font-weight:700;color:' + coul(st.net) + '">' + (st.net > 0 ? '▲ ' : st.net < 0 ? '▼ ' : '') + sg(st.net) + pct + ' <span style="font-weight:400;color:#8696a0">en ' + MOIS[+mc.slice(5, 7) - 1] + '</span></div><div id="su-solde" style="margin-top:12px;display:inline-block;padding:9px 14px;border-radius:12px;background:#202c33;font-size:.9rem;cursor:pointer">✏️ Écrire mon solde du jour</div><div id="su-calc" style="margin-top:12px;margin-left:8px;display:inline-block;padding:9px 14px;border-radius:12px;background:#202c33;font-size:.9rem;cursor:pointer">🧮 Calculer</div></div>';
     h += '<div style="' + CARTE + '"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><i id="su-prec" class="fa-solid fa-chevron-left" style="padding:6px 12px;cursor:pointer"></i><b style="text-transform:capitalize">' + nomMois(mc) + '</b><i id="su-suiv" class="fa-solid fa-chevron-right" style="padding:6px 12px;cursor:pointer"></i></div>' + courbe(st) + '<div style="text-align:center;font-size:.72rem;color:#8696a0;margin-top:4px">⤢ Appuie sur le graphique pour l’agrandir</div>';
     h += '<div style="text-align:center;font-size:.82rem;font-weight:600;margin-top:6px;color:' + (st.nbOps ? coul(st.net) : GRIS) + '">' + (!st.nbOps ? 'Ajoute ton premier gain ou ta première perte' : st.net > 0 ? '📈 Ça monte : tu es en gain ce mois-ci' : st.net < 0 ? '📉 Ça baisse : tu es en perte ce mois-ci' : '➖ Équilibre : ni gain ni perte') + '</div></div>';
     var act = st.gagn + st.perd;
     var kpi = function(t, v, c){ return '<div style="flex:1;min-width:0;text-align:center"><div style="' + PETIT + '">' + t + '</div><div style="font-weight:700;font-size:.95rem;white-space:nowrap;color:' + c + '">' + v + '</div></div>'; };
-    h += '<div style="' + CARTE + ';padding:14px"><div style="display:flex;gap:6px">' + kpi('Gains', mt(st.g), VERT) + kpi('Pertes', mt(st.pe), ROUGE) + kpi('Résultat', sg(st.net), coul(st.net)) + '</div>';
+    h += '<div style="' + CARTE + ';padding:14px"><div style="display:flex;gap:6px;--g:6px">' + kpi('Gains', mt(st.g), VERT) + kpi('Pertes', mt(st.pe), ROUGE) + kpi('Résultat', sg(st.net), coul(st.net)) + '</div>';
     if (act){
       h += '<div id="su-det-b" style="text-align:center;margin-top:12px;font-size:.78rem;color:#8696a0;cursor:pointer">Détails ▾</div>';
       h += '<div id="su-det" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #1a252c;font-size:.88rem;line-height:1.8;color:#aebac1">';
@@ -3846,7 +3879,7 @@ function ouvrirSuivi(){
           for (var k = 0; k < lst.length; k++) { if (lst[k].d === jc) tj += net(lst[k]); }
           h += '<div style="display:flex;justify-content:space-between;padding:10px 0 4px;font-size:.8rem;color:#8696a0"><span>' + jourTxt(jc) + '</span><span style="color:' + coul(tj) + '">' + sg(tj) + '</span></div>';
         }
-        h += '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #1a252c"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (op.type === 'gain' ? '🟢 ' : '🔴 ') + echap(op.note || (op.type === 'gain' ? 'Gain' : 'Perte')) + '</span><b style="color:' + (op.type === 'gain' ? VERT : ROUGE) + '">' + (op.type === 'gain' ? '+' : '−') + mt(op.m) + '</b><span class="su-del" data-id="' + op.id + '" style="min-width:26px;text-align:center;cursor:pointer;color:' + (sup === op.id ? ROUGE : '#8696a0') + ';font-size:' + (sup === op.id ? '.75rem' : '1.1rem') + '">' + (sup === op.id ? 'Sûr ?' : '×') + '</span></div>';
+        h += '<div style="display:flex;align-items:center;gap:10px;--g:10px;padding:8px 0;border-top:1px solid #1a252c"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (op.type === 'gain' ? '🟢 ' : '🔴 ') + echap(op.note || (op.type === 'gain' ? 'Gain' : 'Perte')) + '</span><b style="color:' + (op.type === 'gain' ? VERT : ROUGE) + '">' + (op.type === 'gain' ? '+' : '−') + mt(op.m) + '</b><span class="su-del" data-id="' + op.id + '" style="min-width:26px;text-align:center;cursor:pointer;color:' + (sup === op.id ? ROUGE : '#8696a0') + ';font-size:' + (sup === op.id ? '.75rem' : '1.1rem') + '">' + (sup === op.id ? 'Sûr ?' : '×') + '</span></div>';
       }
       h += '</div>';
     }
@@ -4002,16 +4035,16 @@ function ouvrirRetrait(){
   o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#0b141a;z-index:10000;overflow:auto;color:#e9edef';
   var bt = 'padding:12px;font-size:15px;border:0;border-radius:8px;color:#e9edef;cursor:pointer;';
   var ti = 'color:#8696a0;font-size:.75rem;font-weight:700;letter-spacing:.06em;margin:20px 0 8px';
-  var ca = 'background:#111b21;border:1px solid #202c33;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px';
-  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="rt-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Retrait</div>' +
+  var ca = 'background:#111b21;border:1px solid #202c33;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;--g:10px';
+  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="rt-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Retrait</div>' +
     '<div style="padding:0 16px 32px">' +
     '<div style="' + ti + '">OPÉRATEUR</div>' +
-    '<div id="ou-ops" style="display:flex;gap:8px"></div>' +
+    '<div id="ou-ops" style="display:flex;gap:8px;--g:8px"></div>' +
     '<div style="' + ti + '">SOLDE DU CLIENT</div>' +
     '<div style="' + ca + '">' +
-      '<div style="display:flex;gap:8px"><button id="ou-usd" style="flex:1;' + bt + '">USD</button><button id="ou-cdf" style="flex:1;' + bt + '">CDF</button></div>' +
+      '<div style="display:flex;gap:8px;--g:8px"><button id="ou-usd" style="flex:1;' + bt + '">USD</button><button id="ou-cdf" style="flex:1;' + bt + '">CDF</button></div>' +
       '<input id="ou-m" type="text" inputmode="decimal" placeholder="Solde du client" style="padding:12px;font-size:18px;border-radius:8px;border:0;background:#202c33;color:#e9edef">' +
-      '<div id="ou-res" style="display:flex;flex-direction:column;gap:8px"></div>' +
+      '<div id="ou-res" style="display:flex;flex-direction:column;gap:8px;--g:8px"></div>' +
     '</div></div>';
   document.body.appendChild(o);
   var OPS = [
@@ -4032,7 +4065,7 @@ function ouvrirRetrait(){
                          : Math.round(x).toLocaleString('fr-FR') + ' CDF';
   }
   function ligne(a, b, fort){
-    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:' + (fort ? '#202c33' : '#0b141a') + ';border-radius:8px"><span style="color:#8696a0">' + a + '</span><span style="font-weight:' + (fort ? 700 : 600) + ';font-size:' + (fort ? '1.3rem' : '1rem') + '">' + b + '</span></div>';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;--g:12px;padding:12px;background:' + (fort ? '#202c33' : '#0b141a') + ';border-radius:8px"><span style="color:#8696a0">' + a + '</span><span style="font-weight:' + (fort ? 700 : 600) + ';font-size:' + (fort ? '1.3rem' : '1rem') + '">' + b + '</span></div>';
   }
   function note(t, rouge){ res.innerHTML = '<div style="color:' + (rouge ? '#ff6b6b' : '#8696a0') + ';font-size:.9rem">' + t + '</div>'; }
   // plus grand montant x tel que x + frais(x) <= solde (calcul en plus petite unité : centimes pour USD)
@@ -4083,11 +4116,11 @@ function ouvrirRetrait(){
 
 function ouvrirReglages(){
   var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#111b21;z-index:9999;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px;color:#fff';
+  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#111b21;z-index:9999;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px;--g:12px;color:#fff';
   o.innerHTML = '<h2>Réglages de l\'app</h2>' +
     '<label>Nom de l\'app</label><input id="rg-nom" type="text" style="padding:12px;font-size:16px;border-radius:8px;border:0">' +
     '<label>Logo (image carrée de préférence)</label>' +
-    '<div style="display:flex;align-items:center;gap:12px"><img id="rg-apercu" style="width:64px;height:64px;border-radius:12px;object-fit:cover;background:#2a3942"><input id="rg-fichier" type="file" accept="image/*"></div>' +
+    '<div style="display:flex;align-items:center;gap:12px;--g:12px"><img id="rg-apercu" style="width:64px;height:64px;border-radius:12px;object-fit:cover;background:#2a3942"><input id="rg-fichier" type="file" accept="image/*"></div>' +
     '<div id="rg-err" style="color:#ff6b6b"></div>' +
     '<button id="rg-ok" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#00a884;color:#fff">Enregistrer</button>' +
     '<button id="rg-non" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#2a3942;color:#fff">Annuler</button>';
@@ -4141,7 +4174,7 @@ envoyerFichier = function(inp){
   var taille = f.size >= 1048576 ? (f.size/1048576).toFixed(1)+' Mo' : Math.max(1,Math.round(f.size/1024))+' Ko';
   var ext = nom.lastIndexOf('.') > 0 ? nom.slice(nom.lastIndexOf('.')+1).toUpperCase().slice(0,6) : 'FICHIER';
   var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px';
+  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;--g:18px;padding:20px';
   var ic = document.createElement('div');
   ic.style.cssText = 'font-size:56px';
   ic.textContent = '📄';
@@ -4152,7 +4185,7 @@ envoyerFichier = function(inp){
   t.style.cssText = 'color:#bbb;font-size:15px';
   t.textContent = taille + ' • ' + ext;
   var r = document.createElement('div');
-  r.style.cssText = 'display:flex;gap:14px;margin-top:8px';
+  r.style.cssText = 'display:flex;gap:14px;--g:14px;margin-top:8px';
   var bA = document.createElement('button');
   bA.textContent = 'Annuler';
   bA.style.cssText = 'padding:12px 24px;border:0;border-radius:24px;background:#444;color:#fff;font-size:16px';
@@ -4216,7 +4249,7 @@ afficherMedia = async function(m){
   }
   function nomFic(m){ return m.contenu.split('__').slice(1).join('__') || 'fichier'; }
   function carte(m, nom, fait){
-    return '<div style="display:flex;align-items:center;gap:10px;min-width:220px;max-width:280px">'
+    return '<div style="display:flex;align-items:center;gap:10px;--g:10px;min-width:220px;max-width:280px">'
       + '<div style="width:44px;height:52px;border-radius:6px;background:#5f6b73;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;flex:none">' + esc(extDe(nom)) + '</div>'
       + '<div style="flex:1;min-width:0"><div style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(nom) + '</div>'
       + '<div id="fs' + m.id + '" style="font-size:12px;opacity:.7">' + (fait ? '✓ Enregistré' : esc(extDe(nom))) + '</div></div>'
@@ -4531,12 +4564,12 @@ async function ouvrirInfosGroupe(){
   const ret = new Set();
   try { const rr = await sb.from('groupe_general_retires').select('user_id'); (rr.data || []).forEach(x => ret.add(x.user_id)); } catch (e) {}
   const estAdm = adm.has(moi.id);
-  const retiresHtml = (estAdm && ret.size) ? '<div style="padding:16px 16px 8px;color:#8696a0;font-weight:600">Retirés du groupe (' + ret.size + ')</div>' + Object.values(tels).filter(p => ret.has(p.id)).map(p => '<div class="ligne" style="cursor:pointer" onclick="remettreMembreGroupe(\'' + p.id + '\')"><div style="display:flex;align-items:center;gap:10px">' + avatarDe(p.id, p.nom) + '<div>' + esc(p.nom) + '<small>Touche pour remettre dans le groupe</small></div></div></div>').join('') : '';
+  const retiresHtml = (estAdm && ret.size) ? '<div style="padding:16px 16px 8px;color:#8696a0;font-weight:600">Retirés du groupe (' + ret.size + ')</div>' + Object.values(tels).filter(p => ret.has(p.id)).map(p => '<div class="ligne" style="cursor:pointer" onclick="remettreMembreGroupe(\'' + p.id + '\')"><div style="display:flex;align-items:center;gap:10px;--g:10px">' + avatarDe(p.id, p.nom) + '<div>' + esc(p.nom) + '<small>Touche pour remettre dans le groupe</small></div></div></div>').join('') : '';
   const l = Object.values(tels).filter(p => !ret.has(p.id)).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
   const badge = '<span style="font-size:.7rem;color:#00a884;border:1px solid #00a884;border-radius:6px;padding:1px 6px">Admin du groupe</span>';
   const lignes = l.map(p =>
     `<div class="ligne" style="cursor:pointer" onclick="${estAdm && p.id !== moi.id ? `menuMembreGroupe('${p.id}')` : `$('infosgroupe').classList.add('hidden');ouvrirContact('${p.id}')`}">` +
-    `<div style="display:flex;align-items:center;gap:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}${p.id === moi.id ? ' (toi)' : ''}<small>${esc(p.phone || 'Numéro non renseigné')}</small></div></div>` +
+    `<div style="display:flex;align-items:center;gap:10px;--g:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}${p.id === moi.id ? ' (toi)' : ''}<small>${esc(p.phone || 'Numéro non renseigné')}</small></div></div>` +
     `<div>${adm.has(p.id) ? badge : ''}</div></div>`).join('') || '<p style="padding:16px">Aucun membre.</p>';
   c.innerHTML =
     `<div style="text-align:center;padding:20px 16px">` +
@@ -4552,9 +4585,9 @@ async function ouvrirMembres(){
   const adm = new Set();
   try { const r1 = await sb.from('groupe_general_admins').select('user_id'); (r1.data || []).forEach(x => adm.add(x.user_id)); const r2 = await sb.from('profiles').select('id').eq('is_supreme', true); (r2.data || []).forEach(x => adm.add(x.id)); } catch (e) {}
   const l = Object.values(tels).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
-  $('liste-membres').innerHTML = '<div class="ligne" style="cursor:pointer" onclick="nouveauGroupe()"><div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;background:#00a884;color:#111b21;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-user-group"></i></div><b>Nouveau groupe</b></div></div>' + l.map(p =>
+  $('liste-membres').innerHTML = '<div class="ligne" style="cursor:pointer" onclick="nouveauGroupe()"><div style="display:flex;align-items:center;gap:10px;--g:10px"><div style="width:44px;height:44px;border-radius:50%;background:#00a884;color:#111b21;display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-user-group"></i></div><b>Nouveau groupe</b></div></div>' + l.map(p =>
     `<div class="ligne" style="cursor:pointer" onclick="$('membres').classList.add('hidden');ouvrirContact('${p.id}')">` +
-    `<div style="display:flex;align-items:center;gap:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}${p.id === moi.id ? ' (toi)' : ''}<small>${esc(p.phone || 'Numéro non renseigné')}</small></div></div>` +
+    `<div style="display:flex;align-items:center;gap:10px;--g:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}${p.id === moi.id ? ' (toi)' : ''}<small>${esc(p.phone || 'Numéro non renseigné')}</small></div></div>` +
     `<div>${adm.has(p.id) ? '<span style="font-size:.7rem;color:#00a884;border:1px solid #00a884;border-radius:6px;padding:1px 6px;margin-right:6px">Admin du groupe</span>' : ''}${nonLus.has(p.id) ? '<i class="fa-solid fa-circle" style="color:#00a884;font-size:.7rem"></i>' : ''}</div></div>`).join('')
     || '<p style="padding:16px">Aucun membre.</p>';
   $('membres').classList.remove('hidden');
@@ -4567,7 +4600,7 @@ async function nouveauGroupe(){
   $('nvg-nom').value = '';
   const l = Object.values(tels).filter(p => p.id !== moi.id).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
   $('nvg-liste').innerHTML = l.map(p =>
-    `<div class="ligne" style="cursor:pointer" onclick="nvgBascule('${p.id}')"><div style="display:flex;align-items:center;gap:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}<small>${esc(p.phone || '')}</small></div></div><span id="nvg-${p.id}" style="font-size:1.3rem;color:#00a884"></span></div>`
+    `<div class="ligne" style="cursor:pointer" onclick="nvgBascule('${p.id}')"><div style="display:flex;align-items:center;gap:10px;--g:10px">${avatarDe(p.id, p.nom)}<div>${esc(p.nom)}<small>${esc(p.phone || '')}</small></div></div><span id="nvg-${p.id}" style="font-size:1.3rem;color:#00a884"></span></div>`
   ).join('');
   $('membres').classList.add('hidden');
   $('nvgroupe').classList.remove('hidden');
@@ -4642,10 +4675,10 @@ function kcCarteAppel(a, sortant, repondu, manque, h){
   var svg = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="' + coul + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1 4) scale(.7)" fill="' + coul + '" stroke="none"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g>' + fl + '</svg>';
   return '<div class="rang ' + cote + ' kc-appel" id="ap' + a.id + '" onclick="appeler(\'' + priveId + '\')" style="cursor:pointer">'
     + '<div class="bulle ' + cote + '" style="padding:4px">'
-    + '<div style="display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:8px;background:rgba(255,255,255,.07)">'
+    + '<div style="display:flex;align-items:center;gap:10px;--g:10px;padding:6px 10px 6px 6px;border-radius:8px;background:rgba(255,255,255,.07)">'
     + '<div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none">' + svg + '</div>'
     + '<div style="flex:1;min-width:0"><div style="font-weight:600;font-size:1rem;color:#e9edef">Appel vocal</div>'
-    + '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:1px"><span style="font-size:.9rem;color:' + (rouge ? "#f15c6d" : "rgba(233,237,239,.7)") + '">' + sub + '</span><span style="font-size:.68rem;color:rgba(233,237,239,.6)">' + h + '</span></div></div>'
+    + '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;--g:10px;margin-top:1px"><span style="font-size:.9rem;color:' + (rouge ? "#f15c6d" : "rgba(233,237,239,.7)") + '">' + sub + '</span><span style="font-size:.68rem;color:rgba(233,237,239,.6)">' + h + '</span></div></div>'
     + '</div></div></div>';
 }
 function kcPlacerAppel(a, d, jk, h, sortant, repondu, manque){
@@ -4744,7 +4777,7 @@ function fermerPrive(){
 
 /* DEBUT-REPONDRE */
 var kcRep = null;
-(function(){ var st = document.createElement('style'); st.textContent = '.kc-cit{display:block;background:rgba(0,0,0,.22);border-left:4px solid #a78bfa;border-radius:6px;padding:5px 8px;margin:0 0 5px;cursor:pointer}.kc-cit b{display:block;color:#c4b5fd;font-size:.78rem}.kc-cit span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;opacity:.85}#kc-rep-bandeau{display:flex;align-items:center;gap:8px;background:#1b2730;border-left:4px solid #a78bfa;padding:6px 10px;color:#e9edef}#kc-rep-bandeau div{flex:1;min-width:0}#kc-rep-bandeau b{display:block;color:#c4b5fd;font-size:.78rem}#kc-rep-bandeau span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem;opacity:.85}#kc-rep-bandeau button{background:none;border:0;color:#8696a0;font-size:1.2rem;padding:4px 8px;width:auto;margin:0}'; document.head.appendChild(st); })();
+(function(){ var st = document.createElement('style'); st.textContent = '.kc-cit{display:block;background:rgba(0,0,0,.22);border-left:4px solid #a78bfa;border-radius:6px;padding:5px 8px;margin:0 0 5px;cursor:pointer}.kc-cit b{display:block;color:#c4b5fd;font-size:.78rem}.kc-cit span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;opacity:.85}#kc-rep-bandeau{display:flex;align-items:center;gap:8px;--g:8px;background:#1b2730;border-left:4px solid #a78bfa;padding:6px 10px;color:#e9edef}#kc-rep-bandeau div{flex:1;min-width:0}#kc-rep-bandeau b{display:block;color:#c4b5fd;font-size:.78rem}#kc-rep-bandeau span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem;opacity:.85}#kc-rep-bandeau button{background:none;border:0;color:#8696a0;font-size:1.2rem;padding:4px 8px;width:auto;margin:0}'; document.head.appendChild(st); })();
 function kcNomRep(de){ var n = ''; try{ n = (de === moi.id) ? 'Vous' : (nomDe(de) || 'Contact'); }catch(e){ n = 'Contact'; } return n; }
 function kcResume(m){ var t = m.type || 'texte'; if (t === 'photo' || t === 'image') return '📷 Photo'; if (t === 'vocal' || t === 'audio') return '🎤 Message vocal'; if (t !== 'texte') return '📎 Fichier'; return String(m.contenu || '').slice(0, 120); }
 function kcRepFermer(){ kcRep = null; var b = document.getElementById('kc-rep-bandeau'); if (b) b.remove(); }
@@ -4854,7 +4887,7 @@ async function montrerPartage(){
     var id = m[1];
     var av = el.querySelector('.conv-av'), nom = el.querySelector('strong');
     var l = document.createElement('div');
-    l.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1f2c34';
+    l.style.cssText = 'display:flex;align-items:center;gap:12px;--g:12px;padding:12px 16px;border-bottom:1px solid #1f2c34';
     var a = document.createElement('div');
     a.className = 'conv-av';
     a.innerHTML = av ? av.innerHTML : '';
@@ -4916,7 +4949,7 @@ function rechercherPrive(){
   fermerRecherchePrive();
   var b = document.createElement('div');
   b.id = 'psearch';
-  b.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1f2c34';
+  b.style.cssText = 'display:flex;align-items:center;gap:10px;--g:10px;padding:8px 12px;background:#1f2c34';
   var inp = document.createElement('input');
   inp.type = 'text';
   inp.placeholder = 'Rechercher…';
@@ -5055,7 +5088,7 @@ function askVisage(){
   return new Promise(resolve => {
     const o = document.createElement('div');
     o.id = 'ov-visage';
-    o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#111b21;z-index:9999;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px;color:#fff;overflow-y:auto';
+    o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#111b21;z-index:9999;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px;--g:12px;color:#fff;overflow-y:auto';
     o.innerHTML = '<h2>Vérification du visage</h2><p>Pour éviter qu\'une même personne ouvre plusieurs comptes, prends un selfie. La photo n\'est pas conservée : seule une empreinte numérique de ton visage est enregistrée. Elle n\'est visible par personne et ne sert qu\'à cette vérification.</p><div id="vcadre" class="hidden" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:#000"><video id="vvid" autoplay playsinline muted style="display:block;width:100%;height:48vh;object-fit:cover;transform:scaleX(-1)"></video><div style="position:absolute;left:50%;top:50%;width:64%;height:78%;transform:translate(-50%,-50%);border:3px solid #00a884;border-radius:50%;box-shadow:0 0 0 200vmax rgba(17,27,33,.72);pointer-events:none"></div></div><div id="vmsg" style="color:#ff6b6b"></div><button id="vgo" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#00a884;color:#fff">J\'accepte · Ouvrir la caméra</button><button id="vback" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#2a3942;color:#fff">← Retour</button>';
     document.body.appendChild(o);
     const msg = o.querySelector('#vmsg'), go = o.querySelector('#vgo'), vid = o.querySelector('#vvid'), cadre = o.querySelector('#vcadre');
@@ -5216,7 +5249,7 @@ var _fermerPrive = fermerPrive;
 fermerPrive = function(){ _fermerPrive(); chargerAccueil(); };
 /* DEBUT-SUPPR */
 var MASQUES = {}, SEL = [], lpTimer = null, lpFait = false;
-document.head.insertAdjacentHTML("beforeend", '<style>#liste-conv{-webkit-user-select:none;user-select:none}#liste-conv .conv.sel{background:#2a3942}#liste-conv .conv.sel .conv-av{position:relative;overflow:visible}#liste-conv .conv.sel .conv-av img{border-radius:50%}#liste-conv .conv.sel .conv-av::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#00a884;color:#111b21;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #0b141a}#sel-barre{position:absolute;left:0;right:0;top:0;bottom:0;background:#1f2c34;display:none;align-items:center;gap:22px;padding:0 18px;z-index:5;font-size:1.3rem;color:#e9edef}#sel-barre i{cursor:pointer;padding:8px}</style>');
+document.head.insertAdjacentHTML("beforeend", '<style>#liste-conv{-webkit-user-select:none;user-select:none}#liste-conv .conv.sel{background:#2a3942}#liste-conv .conv.sel .conv-av{position:relative;overflow:visible}#liste-conv .conv.sel .conv-av img{border-radius:50%}#liste-conv .conv.sel .conv-av::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#00a884;color:#111b21;font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #0b141a}#sel-barre{position:absolute;left:0;right:0;top:0;bottom:0;background:#1f2c34;display:none;align-items:center;gap:22px;--g:22px;padding:0 18px;z-index:5;font-size:1.3rem;color:#e9edef}#sel-barre i{cursor:pointer;padding:8px}</style>');
 async function chargerMasques(){
   try { const r = await sb.from("prives_masques").select("autre,depuis"); MASQUES = {}; (r.data || []).forEach(function(x){ MASQUES[x.autre] = x.depuis; }); } catch (e) {}
 }
@@ -5270,10 +5303,10 @@ document.addEventListener("click", function(e){
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) chargerAccueil(); });
 </script>
 <style>
-.vx{display:flex;align-items:center;gap:8px;min-width:240px;padding:2px 0}
+.vx{display:flex;align-items:center;gap:8px;--g:8px;min-width:240px;padding:2px 0}
 .vx-play{flex:none;width:34px;height:34px;border:0;background:none;color:#cfd8dc;font-size:22px;padding:0;cursor:pointer}
 .vx-mid{flex:1;min-width:0}
-.vx-wave{display:flex;align-items:center;gap:2px;height:28px;cursor:pointer}
+.vx-wave{display:flex;align-items:center;gap:2px;--g:2px;height:28px;cursor:pointer}
 .vx-wave span{flex:1;min-width:2px;max-width:4px;border-radius:2px;background:rgba(255,255,255,.4)}
 .vx-wave span.on{background:#53bdeb}
 .vx-t{display:block;font-size:.7rem;opacity:.75;margin-top:2px}
@@ -5406,16 +5439,16 @@ function repId(){ var r=window.repA?String(window.repA.id):null; annulerReponse(
 <style>
 .coches{margin-left:4px;font-size:.7rem;opacity:.75}
 .coches.lu{color:#53bdeb;opacity:1}
-.env-box{display:flex;align-items:center;gap:12px;min-width:200px;padding:4px 2px}
+.env-box{display:flex;align-items:center;gap:12px;--g:12px;min-width:200px;padding:4px 2px}
 .env-ring{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;background:rgba(255,255,255,.08);position:relative}
 .env-ring::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;border:3px solid transparent;border-top-color:#25d366;border-right-color:#2aa8ff;animation:envtourne .9s linear infinite}
 .env-ring i{font-size:16px;opacity:.9}
 .env-ring.env-ko::before{animation:none;border-color:#ff5a5f}
 .env-ring.env-ko{color:#ff5a5f}
-.env-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.env-info{display:flex;flex-direction:column;gap:4px;--g:4px;min-width:0}
 .env-info b{font-weight:500;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .env-info small{opacity:.7;font-size:.75rem}
-.env-eq{display:flex;align-items:center;gap:3px;height:20px}
+.env-eq{display:flex;align-items:center;gap:3px;--g:3px;height:20px}
 .env-eq span{width:4px;height:18px;border-radius:2px;background:linear-gradient(#2aa8ff,#25d366);animation:envbarre 1s ease-in-out infinite}
 .env-eq span:nth-child(2){animation-delay:.15s}
 .env-eq span:nth-child(3){animation-delay:.3s}
@@ -5427,7 +5460,7 @@ function repId(){ var r=window.repA?String(window.repA.id):null; annulerReponse(
 @keyframes envtourne{to{transform:rotate(360deg)}}
 @keyframes envbarre{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 .pbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#202c33;color:#aebac1;font-size:18px;cursor:pointer}
-.pfic{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;background:rgba(0,0,0,.2);border-radius:10px;padding:10px 12px;min-width:190px;max-width:100%}.pfic .pf-i{flex:none;font-size:26px;color:#8696a0;width:34px;text-align:center}.pfic .pf-t{display:flex;flex-direction:column;min-width:0}.pfic .pf-t b{font-weight:500;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pfic .pf-t small{opacity:.65;font-size:.75rem;margin-top:2px}
+.pfic{display:flex;align-items:center;gap:10px;--g:10px;color:inherit;text-decoration:none;background:rgba(0,0,0,.2);border-radius:10px;padding:10px 12px;min-width:190px;max-width:100%}.pfic .pf-i{flex:none;font-size:26px;color:#8696a0;width:34px;text-align:center}.pfic .pf-t{display:flex;flex-direction:column;min-width:0}.pfic .pf-t b{font-weight:500;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pfic .pf-t small{opacity:.65;font-size:.75rem;margin-top:2px}
 </style>
 <script>
 function defP(){ if(window.__histP) return; var z=document.getElementById('prive-zone'); z.scrollTop=z.scrollHeight; }
@@ -5540,7 +5573,7 @@ async function fichierP(inp){
 function apercuVocalP(blob, cible){
   var url = URL.createObjectURL(blob);
   var f = document.createElement('div');
-  f.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px';
+  f.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;--g:18px;padding:20px';
   var t = document.createElement('div');
   t.style.cssText = 'color:#fff;font-size:18px';
   t.textContent = '🎤 Message vocal';
@@ -5548,7 +5581,7 @@ function apercuVocalP(blob, cible){
   a.src = url; a.controls = true;
   a.style.cssText = 'width:100%;max-width:340px';
   var r = document.createElement('div');
-  r.style.cssText = 'display:flex;gap:14px';
+  r.style.cssText = 'display:flex;gap:14px;--g:14px';
   var bA = document.createElement('button');
   bA.textContent = 'Annuler';
   bA.style.cssText = 'padding:12px 24px;border:0;border-radius:24px;background:#444;color:#fff;font-size:16px';
@@ -5654,7 +5687,7 @@ function majCoche(id){
   var css=document.createElement('style');
   css.textContent='.coches svg{vertical-align:-1px}'+
   '#vx-bar{position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111b21;color:#e9edef;padding:12px 14px 16px;display:none;border-radius:18px 18px 0 0;box-shadow:0 -4px 18px rgba(0,0,0,.5)}'+
-  '#vx-bar .l1{display:flex;align-items:center;gap:12px}'+
+  '#vx-bar .l1{display:flex;align-items:center;gap:12px;--g:12px}'+
   '#vx-tps{font-size:1.15rem;min-width:46px}'+
   '#vx-cv{flex:1;height:44px;min-width:0}'+
   '#vx-hint{text-align:center;font-size:.8rem;opacity:.7;margin-top:8px}'+
@@ -6222,7 +6255,7 @@ function majCoche(id){
     d.innerHTML="<div style='width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#0a7cff,#35b6ff);display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 10px 40px rgba(10,124,255,.45);margin-bottom:22px'>⬆️</div>"
       +"<h2 style='margin:0 0 8px;font-size:24px;font-weight:800'>Mise à jour obligatoire</h2>"
       +"<p style='margin:0 0 22px;color:#8696a0;font-size:15px;line-height:1.5;max-width:320px'>Une nouvelle version de Télécom RDC est prête. Installe-la pour continuer à utiliser l'application.</p>"
-      +"<div id='bv-box' style='display:none;width:100%;max-width:340px;box-sizing:border-box;margin:0 0 20px;padding:16px;border-radius:20px;background:#111b21;border:1px solid #202c33;align-items:center;gap:16px;text-align:left'>"
+      +"<div id='bv-box' style='display:none;width:100%;max-width:340px;box-sizing:border-box;margin:0 0 20px;padding:16px;border-radius:20px;background:#111b21;border:1px solid #202c33;align-items:center;gap:16px;--g:16px;text-align:left'>"
       +"<div id='bv-ring' style='width:78px;height:78px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:conic-gradient(#0a7cff 0%,#202c33 0)'><div id='bv-pct' style='width:60px;height:60px;border-radius:50%;background:#111b21;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px'>0%</div></div>"
       +"<div style='flex:1;min-width:0'><div id='bv-txt' style='font-weight:700;font-size:15px'>Connexion…</div>"
       +"<div style='height:8px;border-radius:4px;background:#202c33;margin:9px 0;overflow:hidden'><div id='bv-bar' style='height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#0a7cff,#35b6ff)'></div></div>"
@@ -6328,7 +6361,7 @@ function majCoche(id){
     m.style.bottom=(window.innerHeight-bar.getBoundingClientRect().top+8)+'px';
     items.forEach(function(it){
       var b=document.createElement('button'); b.type='button';
-      b.style.cssText='display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:#e9edef;font-size:16px;padding:12px 14px;text-align:left';
+      b.style.cssText='display:flex;align-items:center;gap:14px;--g:14px;width:100%;background:none;border:0;color:#e9edef;font-size:16px;padding:12px 14px;text-align:left';
       b.innerHTML='<i class="fa-solid '+it[0]+'" style="width:22px;text-align:center;color:#00a884"></i><span>'+it[1]+'</span>';
       b.onclick=function(e){ e.stopPropagation(); fermer(); it[2](); };
       m.appendChild(b);
@@ -6352,7 +6385,7 @@ if(pan&&pan.isConnected){ pan.remove(); pan=null; t.focus(); return; }
 var L=[]; [[128512,128591],[129296,129327]].forEach(function(r){ for(var i=r[0];i<=r[1];i++) L.push(String.fromCodePoint(i)); });
 [128077,128078,128079,128170,10084,128153,128154,128293,127881,128176,9989,10060].forEach(function(i){ L.push(String.fromCodePoint(i)); });
 pan=document.createElement('div'); pan.id='panneau-emoji';
-pan.style.cssText='display:grid;flex:none;min-height:120px;grid-template-columns:repeat(8,1fr);gap:2px;max-height:210px;overflow-y:auto;background:#202c33;padding:8px;font-size:26px;text-align:center';
+pan.style.cssText='display:grid;flex:none;min-height:120px;grid-template-columns:repeat(8,1fr);gap:2px;--g:2px;max-height:210px;overflow-y:auto;background:#202c33;padding:8px;font-size:26px;text-align:center';
 L.forEach(function(x){ var p=document.createElement('span'); p.textContent=x; p.style.cssText='padding:6px 0;cursor:pointer'; p.onclick=function(ev){ ev.stopPropagation(); var a=t.selectionStart; if(a==null) a=t.value.length; var z=t.selectionEnd; if(z==null) z=a; t.value=t.value.slice(0,a)+x+t.value.slice(z); t.setSelectionRange(a+x.length,a+x.length); t.dispatchEvent(new Event('input')); }; pan.appendChild(p); });
 bar.parentNode.insertBefore(pan,bar); t.blur();
 });
