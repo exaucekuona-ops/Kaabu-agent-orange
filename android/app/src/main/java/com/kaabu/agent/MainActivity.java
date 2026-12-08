@@ -189,6 +189,7 @@ public class MainActivity extends BridgeActivity {
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
+    reponseNotif(getIntent());
     super.onCreate(savedInstanceState);
     try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception e) { }
     try {
@@ -199,6 +200,7 @@ public class MainActivity extends BridgeActivity {
 
   @Override
   public void onNewIntent(Intent intent) {
+    reponseNotif(intent);
     super.onNewIntent(intent);
     reveiller(intent);
   }
@@ -213,6 +215,25 @@ public class MainActivity extends BridgeActivity {
   public void onPause() {
     super.onPause();
     visible = false;
+  }
+
+  private void reponseNotif(Intent i) {
+    try {
+      if (i == null) return;
+      Bundle r = androidx.core.app.RemoteInput.getResultsFromIntent(i);
+      if (r == null) return;
+      CharSequence t = r.getCharSequence("reponse");
+      if (t != null && t.toString().trim().length() > 0) {
+        i.putExtra("reponse", t.toString().trim());
+        i.putExtra("rid", String.valueOf(System.currentTimeMillis()));
+      }
+      i.setClipData(null);
+      String nid = i.getStringExtra("nid");
+      if (nid != null) {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        nm.cancel(Integer.parseInt(nid));
+      }
+    } catch (Exception e) { }
   }
 
   private void reveiller(Intent i) {
