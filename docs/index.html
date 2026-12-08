@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261208-111316">
+<meta name="build" content="20261208-112849">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -2912,7 +2912,7 @@ function ouvrirOutils(){
       '<div style="font-weight:700">' + nom + '</div></div>';
   }
   o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ou-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Outils</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;--g:12px;padding:16px">' + carte('ou-c-retrait', 'fa-wallet', 'Retrait') + carte('ou-c-notes', 'fa-note-sticky', 'Bloc-notes') + carte('ou-c-suivi', 'fa-chart-line', 'Suivi') + carte('ou-c-trades', 'fa-book', 'Trades') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-epargne', 'fa-piggy-bank', 'Épargne PC') : '') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-reveil', 'fa-dumbbell', 'Réveil') : '') + '</div>';
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;--g:12px;padding:16px">' + carte('ou-c-retrait', 'fa-wallet', 'Retrait') + carte('ou-c-notes', 'fa-note-sticky', 'Bloc-notes') + carte('ou-c-suivi', 'fa-chart-line', 'Suivi') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-epargne', 'fa-piggy-bank', 'Épargne PC') : '') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-reveil', 'fa-dumbbell', 'Réveil') : '') + '</div>';
   document.body.appendChild(o);
   o.querySelector('#ou-retour').onclick = function(){ o.remove(); };
   o.querySelector('#ou-c-retrait').onclick = function(){ ouvrirRetrait(); };
@@ -2920,7 +2920,7 @@ function ouvrirOutils(){
   o.querySelector('#ou-c-suivi').onclick = function(){ ouvrirSuivi(); };
   var ep = o.querySelector('#ou-c-epargne'); if (ep) ep.onclick = function(){ ouvrirEpargne(); };
   var rv = o.querySelector('#ou-c-reveil'); if (rv) rv.onclick = function(){ ouvrirReveil(); };
-o.querySelector('#ou-c-trades').onclick = function(){ ouvrirTrades(); };
+
 }
 function chargerPoseLib(cb){
   if (window.poseDetection) { cb(); return; }
