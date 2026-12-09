@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-160830">
+<meta name="build" content="20261209-212406">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded',function(){
 #saisie #micro:not(.rec){width:48px;height:48px;background:#fff;color:#111b21;font-size:20px}
 #saisie .envoi{display:none;width:48px;height:48px}
 #saisie.ecrit .envoi{display:inline-flex;align-items:center;justify-content:center}
-#saisie.ecrit #micro{display:none}#prive-saisie .pilule{flex:1 1 0;min-width:0;display:flex;align-items:center;background:#202c33;border-radius:28px;padding:0 16px;min-height:48px}#prive-saisie .pilule #prive-texte{resize:none;font-family:inherit;line-height:1.35;max-height:120px;overflow-y:auto;flex:1 1 0;min-width:0;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;padding:10px 4px;color:#e9edef;font-size:17px}.sys{width:fit-content;max-width:85%;margin:8px auto;background:#182229;color:#8696a0;padding:6px 12px;border-radius:8px;font-size:13px;text-align:center}.sys b{color:#53bdeb}#visio{z-index:100000 !important}</style>
+#saisie.ecrit #micro{display:none}#prive-saisie .pilule{flex:1 1 0;min-width:0;display:flex;align-items:center;background:#202c33;border-radius:28px;padding:0 16px;min-height:48px}#prive-saisie .pilule #prive-texte{resize:none;font-family:inherit;line-height:1.35;max-height:120px;overflow-y:auto;flex:1 1 0;min-width:0;background:transparent;border:0;outline:0;box-shadow:none;border-radius:0;padding:10px 4px;color:#e9edef;font-size:17px}.sys{width:fit-content;max-width:85%;margin:8px auto;background:#182229;color:#8696a0;padding:6px 12px;border-radius:8px;font-size:13px;text-align:center}.sys b{color:#53bdeb}#visio{z-index:100000 !important}#visio{background:rgba(5,10,16,.9)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);flex-direction:column;gap:14px;animation:vzf .2s ease}#visio #visio-img{border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:vzi .25s ease}#visio-nom{color:#e9edef;font-size:1.15rem;font-weight:700;text-align:center;padding:0 16px}#visio-nom:empty{display:none}#visio-x{position:fixed;top:16px;right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer}@keyframes vzf{from{opacity:0}to{opacity:1}}@keyframes vzi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}</style>
 </head>
 <body>
 <div id="ecran-charge" style="position:fixed;top:0;right:0;bottom:0;left:0;z-index:100000;display:flex;align-items:center;justify-content:center;transition:opacity .3s">
@@ -413,7 +413,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
 </div>
 
 <div id="visio" class="admin hidden" style="display:flex;align-items:center;justify-content:center" onclick="this.classList.add('hidden')">
-  <img id="visio-img" style="max-width:100%;max-height:100%">
+  <button id="visio-x" aria-label="Fermer">✕</button><img id="visio-img" style="max-width:100%;max-height:100%"><div id="visio-nom"></div>
 </div>
 
 <div id="admin" class="admin hidden">
@@ -1111,7 +1111,7 @@ $('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Ad
   }
 
   function ouvrirProfil() {
-    $('profil-av').innerHTML = avatarDe(moi.id, moi.nom); { const im = $('profil-av').querySelector('img'); if (im) { im.style.cursor = 'pointer'; im.onclick = function(){ voirPhoto(im.src); }; } }
+    $('profil-av').innerHTML = avatarDe(moi.id, moi.nom); { const im = $('profil-av').querySelector('img'); if (im) { im.style.cursor = 'pointer'; im.onclick = function(){ voirPhoto(im.src, moi.nom); }; } }
     $('profil-nom').textContent = moi.nom || '';
     $('profil-tel').textContent = moi.phone ? '📞 ' + moi.phone : '';
     $('profil').classList.remove('hidden');
@@ -1293,7 +1293,7 @@ function avLocalNet(chemin, urlPub){
     var ph0=$('m'+m.id); if(ph0&&m.type==='vocal') ph0.innerHTML=lecteurVocal('',m); if(ph0&&m.type==='image') ph0.innerHTML='<div style="width:200px;height:200px;border-radius:12px;background:#1a2630"></div>'; const data = { signedUrl: await urlLocale(m.contenu) };
     const url = data ? esc(data.signedUrl) : '';
     $('m' + m.id).innerHTML = !url ? '(fichier indisponible)'
-      : m.type === 'image' ? `<img src="${url}" style="opacity:0;transition:opacity .25s" onclick="voirPhoto(this.src)" onload="this.style.opacity=1;if(!window.__hist)$('zone').scrollTop=$('zone').scrollHeight">`
+      : m.type === 'image' ? `<img src="${url}" data-nom="${esc(nomPhotoMsg(m))}" style="opacity:0;transition:opacity .25s" onclick="voirPhoto(this.src,this.dataset.nom)" onload="this.style.opacity=1;if(!window.__hist)$('zone').scrollTop=$('zone').scrollHeight">`
       : lecteurVocal(url, m);
   }
 
@@ -1446,9 +1446,9 @@ function avLocalNet(chemin, urlPub){
   // Photo en grand, suppression par appui long
   let appuiLong = false, minuteur = null;
 
-  function voirPhoto(src) {
+  function voirPhoto(src, nom) {
     if (appuiLong) { appuiLong = false; return; }
-    $('visio-img').src = src;
+    $('visio-img').src = src; $('visio-nom').textContent = nom || '';
     $('visio').classList.remove('hidden');
   }
 
@@ -4517,7 +4517,7 @@ async function ouvrirContact(id){
   if (!id) return;
   if (!tels[id]) await chargerAnnuaire();
   const t = tels[id] || {}, nom = t.nom || nomDe(id), tel = t.phone || '';
-  $('contact-av').innerHTML = avatarDe(id, nom); { const im = $('contact-av').querySelector('img'); if (im) { im.style.cursor = 'pointer'; im.onclick = function(){ voirPhoto(im.src); }; } }
+  $('contact-av').innerHTML = avatarDe(id, nom); { const im = $('contact-av').querySelector('img'); if (im) { im.style.cursor = 'pointer'; im.onclick = function(){ voirPhoto(im.src, nom); }; } }
   $('contact-nom').textContent = nom;
   $('contact-tel').textContent = tel || 'Numéro non renseigné';
   const bt = 'display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:8px;border-radius:8px;font-weight:600;font-size:1rem;text-decoration:none;text-align:center;border:0;';
@@ -4821,9 +4821,10 @@ function menuPrive(){
   o.appendChild(m);
   document.body.appendChild(o);
 }
+function nomPhotoMsg(m){ try { var i = m && (m.de || m.auteur); return i ? (nomDe(i) || '') : ''; } catch(e){ return ''; } }
 function photoContactPrive(){
   var im = $('prive-av').querySelector('img');
-  if (im && im.src) voirPhoto(im.src); else alert('Ce contact n’a pas de photo.');
+  if (im && im.src) voirPhoto(im.src, ($('prive-nom')||{}).textContent||''); else alert('Ce contact n’a pas de photo.');
 }
 function fermerRecherchePrive(){
   var b = document.getElementById('psearch');
@@ -5112,7 +5113,7 @@ async function rendreAccueil(){
       `<div class="conv-top"><strong>${esc(nom)}</strong><small${c.n ? ' style="color:#00a884"' : ''}>${h}</small></div>` +
       `<div class="conv-bot"><span class="conv-txt">${c.mien ? '<span class="coches' + (c.lu ? ' lu' : '') + '">' + svgCoche(c.lu || c.recu) + '</span> ' : ''}${esc(c.apercu).replace(/^(.{0,40} : )?§SYS§ /,'⚙️ Système : ').replace(/^(.{0,40} : )?§IA§ /,'🤖 IA : ')}</span>${c.n ? `<span class="badge">${c.n}</span>` : (c.groupe ? '<i class="fa-solid fa-thumbtack epi-ic"></i>' : '')}</div></div></div>`;
   }).join('') + (items.length === 1 ? '<p style="color:#8696a0;text-align:center;padding:24px 16px">Touche le bouton 💬 pour écrire en privé à un membre.</p>' : '');
-  filtrerConv(($('rech-conv') || {}).value); document.querySelectorAll('#liste-conv .conv-av img').forEach(im => { im.style.cursor = 'pointer'; im.onclick = function(e){ e.stopPropagation(); voirPhoto(im.src); }; });
+  filtrerConv(($('rech-conv') || {}).value); document.querySelectorAll('#liste-conv .conv-av img').forEach(im => { im.style.cursor = 'pointer'; im.onclick = function(e){ e.stopPropagation(); var cv = im.closest('.conv'); var st = cv && cv.querySelector('strong'); voirPhoto(im.src, st ? st.textContent : ''); }; });
 }
 function filtrerConv(q) {
   q = (q || '').toLowerCase().trim();
@@ -5375,7 +5376,7 @@ async function afficherMediaP(m){
   var r={data:{signedUrl:(m.type==='image'||m.type==='vocal')?await urlLocale(m.contenu):(((await sb.storage.from('chat').createSignedUrl(m.contenu,3600)).data||{}).signedUrl||'')}};
   var url=(r&&r.data)?esc(r.data.signedUrl):'';
   if(!url){ e.textContent='(fichier indisponible)'; return; }
-  if(m.type==='image') e.innerHTML='<img src="'+url+'" style="opacity:0;transition:opacity .25s" onclick="voirPhoto(this.src)" onload="this.style.opacity=1;defP()">';
+  if(m.type==='image') e.innerHTML='<img src="'+url+'" data-nom="'+esc(nomPhotoMsg(m))+'" style="opacity:0;transition:opacity .25s" onclick="voirPhoto(this.src,this.dataset.nom)" onload="this.style.opacity=1;defP()">';
   else if(m.type==='vocal') e.innerHTML=lecteurVocal(url,{id:m.id,auteur:m.de});
   else {
     var nom=decodeURIComponent(m.contenu.split('/').pop().replace(/^\d+_/,''));
