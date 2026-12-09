@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-212406">
+<meta name="build" content="20261209-212653">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -1446,9 +1446,35 @@ function avLocalNet(chemin, urlPub){
   // Photo en grand, suppression par appui long
   let appuiLong = false, minuteur = null;
 
-  function voirPhoto(src, nom) {
+  var zoomVisio = { s: 1, d: 0 };
+function initZoomVisio(){
+  var im = $('visio-img');
+  if (im.dataset.zoomOk) return;
+  im.dataset.zoomOk = '1';
+  im.style.touchAction = 'none';
+  im.style.transition = 'transform .15s';
+  function dist(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  im.addEventListener('touchstart', function(e){
+    if (e.touches.length === 2) { zoomVisio.d = dist(e.touches); im.style.transition = 'none'; }
+  }, { passive: true });
+  im.addEventListener('touchmove', function(e){
+    if (e.touches.length === 2 && zoomVisio.d) {
+      var n = zoomVisio.s * dist(e.touches) / zoomVisio.d;
+      im.style.transform = 'scale(' + Math.min(4, Math.max(1, n)) + ')';
+      zoomVisio.cur = Math.min(4, Math.max(1, n));
+    }
+  }, { passive: true });
+  im.addEventListener('touchend', function(){
+    if (zoomVisio.cur) { zoomVisio.s = zoomVisio.cur; zoomVisio.cur = 0; }
+    zoomVisio.d = 0; im.style.transition = 'transform .15s';
+  }, { passive: true });
+  im.addEventListener('click', function(e){
+    if (zoomVisio.s > 1) { e.stopPropagation(); zoomVisio.s = 1; im.style.transform = 'scale(1)'; }
+  });
+}
+function voirPhoto(src, nom) {
     if (appuiLong) { appuiLong = false; return; }
-    $('visio-img').src = src; $('visio-nom').textContent = nom || '';
+    $('visio-img').src = src; $('visio-nom').textContent = nom || ''; initZoomVisio(); zoomVisio.s = 1; $('visio-img').style.transform = 'scale(1)';
     $('visio').classList.remove('hidden');
   }
 
