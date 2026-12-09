@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-213355">
+<meta name="build" content="20261209-220806">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -1236,31 +1236,34 @@ function avLocalNet(chemin, urlPub){
   const COULEURS = ['#53bdeb', '#e9a23b', '#c6a3ff', '#ff8a8a', '#7fd67f', '#f0a1d1'];
   const couleurDe = nom => COULEURS[[...String(nom || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % COULEURS.length];
 
+  let dernierAuteur = null;
   function ajouter(m) {
     msgs[m.id] = m;
     const estMoi = m.auteur === moi.id, media = m.type !== 'texte' && !m.supprime;
     const corps = m.supprime ? tombe(m) : media ? '…' : texteMsg(m);
     const d = new Date(m.created_at || Date.now());
     if (d.toDateString() !== dernierJour) {
-      dernierJour = d.toDateString();
+      dernierJour = d.toDateString(); dernierAuteur = null;
       $('zone').insertAdjacentHTML('beforeend', `<div class="jour">${libelleJour(d)}</div>`);
     }
     const heure = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    if (m.type === 'texte' && String(m.contenu).indexOf('§SYS§ ') === 0) {
+    if (m.type === 'texte' && String(m.contenu).indexOf('§SYS§ ') === 0) { dernierAuteur = null;
       $('zone').insertAdjacentHTML('beforeend', `<div class="sys" id="b${m.id}">⚙️ <b>Système</b> : ${esc(String(m.contenu).slice(6))} <small>${heure}</small></div>`);
       $('zone').scrollTop = $('zone').scrollHeight;
       return;
     }
-    if (m.type === 'texte' && String(m.contenu).indexOf('§IA§ ') === 0) {
+    if (m.type === 'texte' && String(m.contenu).indexOf('§IA§ ') === 0) { dernierAuteur = null;
       $('zone').insertAdjacentHTML('beforeend', `<div class="rang autre"><span onclick="ouvrirContact('${m.auteur}')" style="cursor:pointer;display:flex;flex:none">${avatarDe(m.auteur, m.auteur_nom)}</span><div id="b${m.id}" class="bulle autre" style="white-space:pre-wrap"><span class="nom" style="color:#a78bfa;cursor:pointer" onclick="ouvrirContact('${m.auteur}')">🤖 IA</span>${esc(String(m.contenu).slice(5))}<span class="heure">${heure}</span></div></div>`);
       $('zone').scrollTop = $('zone').scrollHeight;
       return;
     }
-    const nom = estMoi ? '' : `<span class="nom" style="color:${couleurDe(m.auteur_nom)};cursor:pointer" onclick="ouvrirContact('${m.auteur}')">${esc(m.auteur_nom)}</span>`;
+    const suite = !estMoi && dernierAuteur === m.auteur; dernierAuteur = m.auteur;
+    const nom = (estMoi || suite) ? '' : `<span class="nom" style="color:${couleurDe(m.auteur_nom)};cursor:pointer" onclick="ouvrirContact('${m.auteur}')">${esc(m.auteur_nom)}</span>`;
     $('zone').insertAdjacentHTML('beforeend',
       `<div class="rang ${estMoi ? 'moi' : 'autre'}">${estMoi ? '' : `<span onclick="ouvrirContact('${m.auteur}')" style="cursor:pointer;display:flex;flex:none">${avatarDe(m.auteur, m.auteur_nom)}</span>`}` +
       `<div id="b${m.id}" class="bulle ${estMoi ? 'moi' : 'autre'}">${nom}${citation(m)}<span id="m${m.id}">${corps}</span><span class="heure">${heure}</span></div></div>`);
     $('zone').scrollTop = $('zone').scrollHeight;
+    if (suite) { try { var rg = $('zone').lastElementChild; var av0 = rg && rg.firstElementChild; if (av0 && av0.tagName === 'SPAN') { av0.style.visibility = 'hidden'; av0.onclick = null; av0.style.cursor = 'default'; } } catch (e) {} }
     if (media) afficherMedia(m);
     try { kcRendreReacG(m.id); kcMarquerEtoileG(m.id); kcBarreEpingleG(); } catch (e) {}
   }
@@ -1289,8 +1292,47 @@ function avLocalNet(chemin, urlPub){
     return s2.data ? s2.data.signedUrl : '';
   }
 
-  async function afficherMedia(m) {
-    var ph0=$('m'+m.id); if(ph0&&m.type==='vocal') ph0.innerHTML=lecteurVocal('',m); if(ph0&&m.type==='image') ph0.innerHTML='<div style="width:200px;height:200px;border-radius:12px;background:#1a2630"></div>'; const data = { signedUrl: await urlLocale(m.contenu) };
+  async function mediaEnCache(chemin){
+  if (_mediaUrls[chemin]) return true;
+  try {
+    if (window.caches) {
+      const c = await caches.open('kaabu-medias');
+      return !!(await c.match(new Request('/kaabu-media/' + encodeURIComponent(chemin))));
+    }
+  } catch (e) {}
+  return false;
+}
+async function tailleMedia(chemin){
+  try {
+    const sg = await sb.storage.from('chat').createSignedUrl(chemin, 3600);
+    if (!sg.data) return '';
+    const r = await fetch(sg.data.signedUrl, { method: 'HEAD' });
+    const n = parseInt(r.headers.get('content-length') || '0', 10);
+    if (!n) return '';
+    return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' ko'
+                       : (n / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+  } catch (e) { return ''; }
+}
+function carteTelecharger(el, m){
+  return new Promise(async function(ok){
+    var taille = await tailleMedia(m.contenu);
+    if (!document.getElementById('dl-style')) {
+      var st = document.createElement('style'); st.id = 'dl-style';
+      st.textContent = '.dl-carte{width:200px;height:200px;border-radius:12px;background:linear-gradient(135deg,#1a2630,#0f1a22);display:flex;align-items:center;justify-content:center}'
+        + '.dl-btn{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer}'
+        + '.dl-rond{width:20px;height:20px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:dlr 1s linear infinite}'
+        + '@keyframes dlr{to{transform:rotate(360deg)}}';
+      document.head.appendChild(st);
+    }
+    var svg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>';
+    el.innerHTML = '<div class="dl-carte"><button class="dl-btn" type="button">' + svg + (taille ? '<span>' + taille + '</span>' : '') + '</button></div>';
+    var b = el.querySelector('.dl-btn');
+    b.onclick = function(e){ e.stopPropagation(); b.disabled = true; b.innerHTML = '<span class="dl-rond"></span>'; ok(); };
+  });
+}
+async function afficherMedia(m) {
+    var ph0=$('m'+m.id); if(ph0&&m.type==='vocal') ph0.innerHTML=lecteurVocal('',m); if(ph0&&m.type==='image') ph0.innerHTML='<div style="width:200px;height:200px;border-radius:12px;background:#1a2630"></div>'; if (m.type === 'image' && ph0 && m.auteur !== moi.id && !(await mediaEnCache(m.contenu))) { await carteTelecharger(ph0, m); }
+    const data = { signedUrl: await urlLocale(m.contenu) };
     const url = data ? esc(data.signedUrl) : '';
     $('m' + m.id).innerHTML = !url ? '(fichier indisponible)'
       : m.type === 'image' ? `<img src="${url}" data-nom="${esc(nomPhotoMsg(m))}" style="opacity:0;transition:opacity .25s" onclick="voirPhoto(this.src,this.dataset.nom)" onload="this.style.opacity=1;if(!window.__hist)$('zone').scrollTop=$('zone').scrollHeight">`
@@ -1445,6 +1487,14 @@ function avLocalNet(chemin, urlPub){
 
   // Photo en grand, suppression par appui long
   let appuiLong = false, minuteur = null;
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.bulle{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+  document.head.appendChild(st);
+  document.addEventListener('contextmenu', function(e){
+    if (e.target && e.target.closest && e.target.closest('.bulle')) e.preventDefault();
+  });
+})();
 
   function apercuPhoto(im, cv, nom){
   var old = document.getElementById('apercu'); if (old) old.remove();
@@ -5419,6 +5469,7 @@ function contenuP(m){
 }
 async function afficherMediaP(m){
   var e=document.getElementById('pm'+m.id); if(!e) return; if(m.type==='vocal') e.innerHTML=lecteurVocal('',{id:m.id,auteur:m.de}); if(m.type==='image'){ e.innerHTML='<div style="width:200px;height:200px;border-radius:12px;background:#1a2630"></div>'; } if(m.type!=='image'&&m.type!=='vocal'){ var nm0=decodeURIComponent(m.contenu.split('/').pop().replace(/^\d+_/,'')); e.innerHTML='<a class="pfic" href="#" data-attend="1"><i class="fa-solid fa-file pf-i"></i><span class="pf-t"><b>'+esc(nm0)+'</b><small>'+(nm0.lastIndexOf('.')>0?nm0.slice(nm0.lastIndexOf('.')+1).toUpperCase().slice(0,6):'FICHIER')+'</small></span></a>'; }
+  if (m.type === 'image' && m.de !== moi.id && !(await mediaEnCache(m.contenu))) { await carteTelecharger(e, m); }
   var r={data:{signedUrl:(m.type==='image'||m.type==='vocal')?await urlLocale(m.contenu):(((await sb.storage.from('chat').createSignedUrl(m.contenu,3600)).data||{}).signedUrl||'')}};
   var url=(r&&r.data)?esc(r.data.signedUrl):'';
   if(!url){ e.textContent='(fichier indisponible)'; return; }
