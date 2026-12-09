@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-132652">
+<meta name="build" content="20261209-134919">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -3917,6 +3917,10 @@ function ouvrirRetrait(){
     {id:'africell', nom:'Africell', lettre:'A', couleur:'#8e44ad'}
   ];
   var TARIFS = {
+    orange: {
+      USD: { min: 0.01, t: [[10, 9], [20, 6.2], [50, 3.2], [400, 2], [2500, 1]] },
+      CDF: { min: 100, t: [[30000, 9], [60000, 6.2], [150000, 3.2], [1200000, 2], [7500000, 1]] }
+    },
     airtel: {
       USD: { min: 0.1, t: [[10,9],[20,6.15],[50,3.3],[400,2],[2500,1]] },
       CDF: { min: 100, t: [[30000,9],[60000,6.15],[150000,3.3],[1200000,2],[7000000,1]] }
