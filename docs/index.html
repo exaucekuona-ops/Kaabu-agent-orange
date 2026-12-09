@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-115349">
+<meta name="build" content="20261209-124658">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -5082,7 +5082,7 @@ async function rendreAccueil(){
   try { const mg = await sb.from('membres_groupe').select('groupe_id').eq('user_id', moi.id); const ids = (mg.data || []).map(x => x.groupe_id); if (ids.length) { const gg = await sb.from('groupes').select('id,nom,created_at').in('id', ids); (gg.data || []).forEach(x => items.push({ cg: true, id: x.id, nomg: x.nom, t: x.created_at, apercu: 'Nouveau groupe', n: 0 })); } } catch (e) {}
   items.sort((a, b) => (b.groupe ? 1 : 0) - (a.groupe ? 1 : 0) || new Date(b.t) - new Date(a.t));
   $('liste-conv').innerHTML = items.map(c => {
-    const av = c.cg ? '<i class="fa-solid fa-users"></i>' : c.groupe ? (logo ? `<img src="${esc(grpPhoto() || logo)}">` : '<i class="fa-solid fa-users"></i>') : avatarDe(c.id, nomDe(c.id));
+    const av = c.cg ? '<i class="fa-solid fa-users"></i>' : c.groupe ? ((grpPhoto() || logo) ? `<img src="${esc(grpPhoto() || logo)}">` : '<i class="fa-solid fa-users"></i>') : avatarDe(c.id, nomDe(c.id));
     const nom = c.cg ? c.nomg : c.groupe ? (grpCache().nom || 'Groupe général') : nomDe(c.id);
     const clic = c.cg ? `ouvrirGroupeCree('${c.id}')` : c.groupe ? 'ouvrirGroupe()' : `ouvrirPrive('${c.id}')`;
     const h = c.t > '1971' ? heureConv(c.t) : '';
