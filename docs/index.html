@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261208-112849">
+<meta name="build" content="20261209-115349">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -978,7 +978,7 @@ function copierCode(code){
     const rv = await sb.rpc('visages_ids');
     if (!rv.error) {
       const finis = new Set(rv.data || []);
-      for (let i = data.length - 1; i >= 0; i--) if (data[i].statut === 'en_attente' && !finis.has(data[i].id)) data.splice(i, 1);
+//       for (let i = data.length - 1; i >= 0; i--) if (data[i].statut === 'en_attente' && !finis.has(data[i].id)) data.splice(i, 1);
     }
     const ligneDe = p => {
       let actions = '<small>Toi</small>';
