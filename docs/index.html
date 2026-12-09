@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-141237">
+<meta name="build" content="20261209-160830">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -3930,6 +3930,11 @@ function ouvrirRetrait(){
       CDF: { min: 100, t: [[30000,9],[60000,6.15],[150000,3.3],[1200000,2],[7000000,1]] }
     }
   };
+  var _AF = {
+    USD: { min: 0.01, t: [[5,14.25],[10,7.6],[20,5.13],[50,2.38],[100,1.66],[400,1.52],[1000,0.9],[2000,0.81],[2500,0.76]] },
+    CDF: { min: 1000, t: [[10200,14.25],[20400,7.6],[30600,5.25],[81600,2.38],[163200,1.68],[510000,1.44],[612000,1.38],[816000,1.08],[1224000,0.9],[1836000,0.88],[2754000,0.81],[3672000,0.78],[5100000,0.76]] }
+  };
+  TARIFS.africell = _AF;
   var op = 'airtel', dev = 'USD', inp = o.querySelector('#ou-m'), res = o.querySelector('#ou-res'), zop = o.querySelector('#ou-ops');
   function fmt(x){
     return dev === 'USD' ? x.toLocaleString('fr-FR', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' USD'
