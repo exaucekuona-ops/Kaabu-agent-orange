@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261210-061239">
+<meta name="build" content="20261210-070328">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -4128,9 +4128,10 @@ function ouvrirReglages(){
 window.addEventListener('load', chargerConfig);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) chargerConfig(); });
 
+var MAX_FICHIER_MO = 10;
 async function envoyerFichier(inp){
   var f = inp.files[0]; inp.value = ''; if(!f) return;
-  if(f.size > 50*1024*1024){ alert('Fichier trop lourd (50 Mo maximum).'); return; }
+  if(f.size > MAX_FICHIER_MO*1024*1024){ alert('Fichier trop lourd (' + MAX_FICHIER_MO + ' Mo maximum).'); return; }
   var nom = f.name.replace(/[^A-Za-z0-9._-]+/g,'_').slice(-80);
   var chemin = moi.id + '/' + Date.now() + '__' + nom;
   async function aller(){
@@ -4150,7 +4151,7 @@ async function envoyerFichier(inp){
 var _envoyerFichierOrig = envoyerFichier;
 envoyerFichier = function(inp){
   var f = inp.files[0]; inp.value = ''; if(!f) return;
-  if(f.size > 50*1024*1024){ alert('Fichier trop lourd (50 Mo maximum).'); return; }
+  if(f.size > MAX_FICHIER_MO*1024*1024){ alert('Fichier trop lourd (' + MAX_FICHIER_MO + ' Mo maximum).'); return; }
   var nom = f.name;
   var taille = f.size >= 1048576 ? (f.size/1048576).toFixed(1)+' Mo' : Math.max(1,Math.round(f.size/1024))+' Ko';
   var ext = nom.lastIndexOf('.') > 0 ? nom.slice(nom.lastIndexOf('.')+1).toUpperCase().slice(0,6) : 'FICHIER';
