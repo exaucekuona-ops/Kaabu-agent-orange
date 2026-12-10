@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261210-070328">
+<meta name="build" content="20261210-205346">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -6482,3 +6482,126 @@ setTimeout(ecrireVu,5000);
 })();
 </script>
 <!-- FIN-VUE -->
+<script>/*GROUPE-FERME*/
+(function () {
+  var etat = { ferme: false, rowId: null, admin: false, charge: false, uid: null, adminUid: null };
+  function getMoi() {
+    try { return (typeof moi !== 'undefined' && moi) ? moi : null; } catch (e) { return null; }
+  }
+  function bloque() {
+    return etat.charge && etat.ferme && etat.admin === false && window.grpActif == null;
+  }
+  function appliquer() {
+    var t = document.getElementById('texte');
+    if (t === null) return;
+    if (bloque()) {
+      if (t.__ferme !== true) { t.__ferme = true; t.__ph = t.placeholder; }
+      t.disabled = true;
+      t.placeholder = '🔒 Seuls les admins peuvent envoyer des messages';
+    } else if (t.__ferme === true) {
+      t.__ferme = false; t.disabled = false; t.placeholder = t.__ph || 'Message';
+    }
+  }
+  async function chargerEtat() {
+    var m = getMoi();
+    if (m === null || typeof sb === 'undefined') return;
+    try {
+      var r = await sb.from('groupe_general').select('id,ferme').limit(1);
+      if (r.error) { r = await sb.from('groupe_general').select('id').limit(1); }
+      if (r.data && r.data[0]) { etat.rowId = r.data[0].id; etat.ferme = r.data[0].ferme === true; }
+    } catch (e) {}
+    try {
+      if (etat.adminUid !== m.id) {
+        var adm = m.is_supreme === true;
+        if (adm === false) {
+          var a = await sb.from('groupe_general_admins').select('user_id').eq('user_id', m.id);
+          adm = Boolean(a.data && a.data.length);
+        }
+        etat.admin = adm; etat.adminUid = m.id;
+      }
+    } catch (e) {}
+    etat.charge = true;
+    appliquer();
+  }
+  function ajouterBouton() {
+    var c = document.getElementById('infosgroupe-corps');
+    if (c === null) return;
+    var vieux = document.getElementById('btn-ferme-groupe');
+    if (vieux) vieux.remove();
+    var vieuxNote = document.getElementById('note-ferme-groupe');
+    if (vieuxNote) vieuxNote.remove();
+    var haut = c.firstElementChild || c;
+    if (etat.ferme) {
+      var n = document.createElement('div');
+      n.id = 'note-ferme-groupe';
+      n.style.cssText = 'margin-top:10px;color:#e8a33d;font-size:.9rem';
+      n.textContent = '🔒 Groupe fermé : seuls les admins peuvent envoyer';
+      haut.appendChild(n);
+    }
+    if (etat.admin === false) return;
+    var b = document.createElement('button');
+    b.id = 'btn-ferme-groupe';
+    b.textContent = etat.ferme ? '🔓 Rouvrir le groupe' : '🔒 Fermer le groupe';
+    b.style.cssText = 'display:block;margin:10px auto 0;background:#2a3942;color:#fff;border:0;border-radius:20px;padding:9px 20px;font-size:1rem';
+    b.onclick = basculer;
+    haut.appendChild(b);
+  }
+  async function basculer() {
+    var m = getMoi();
+    if (m === null) return;
+    var vouloir = etat.ferme ? false : true;
+    var q = vouloir ? 'Fermer le groupe ? Seuls les admins pourront envoyer des messages.' : 'Rouvrir le groupe à tous les membres ?';
+    if (confirm(q) === false) return;
+    try {
+      if (etat.rowId === null) {
+        var s = await sb.from('groupe_general').select('id').limit(1);
+        if (s.data && s.data[0]) etat.rowId = s.data[0].id;
+      }
+      var r = await sb.from('groupe_general')
+        .update({ ferme: vouloir, modifie_par: m.id, modifie_le: new Date().toISOString() })
+        .eq('id', etat.rowId).select();
+      if (r.error || r.data === null || r.data.length === 0) {
+        alert('Refusé par le serveur : ' + (r.error ? r.error.message : 'aucune ligne modifiée (droits sur groupe_general ?)'));
+        return;
+      }
+    } catch (e) { alert('Erreur : ' + e.message); return; }
+    etat.ferme = vouloir;
+    appliquer();
+    try {
+      if (typeof messageSystemeGroupe === 'function') {
+        await messageSystemeGroupe((m.nom || 'Un admin') + (vouloir ? ' a fermé le groupe : seuls les admins peuvent envoyer des messages' : ' a rouvert le groupe pour tous'));
+      }
+    } catch (e) {}
+    ajouterBouton();
+  }
+  try {
+    if (typeof envoyer === 'function') {
+      var _env = envoyer;
+      window.envoyer = async function () {
+        if (bloque()) { alert('Le groupe est fermé : seuls les admins peuvent envoyer des messages.'); return; }
+        return _env.apply(this, arguments);
+      };
+    }
+  } catch (e) {}
+  try {
+    if (typeof ouvrirInfosGroupe === 'function') {
+      var _oig = ouvrirInfosGroupe;
+      window.ouvrirInfosGroupe = async function () {
+        var res = await _oig.apply(this, arguments);
+        etat.adminUid = null;
+        await chargerEtat();
+        ajouterBouton();
+        return res;
+      };
+    }
+  } catch (e) {}
+  setInterval(function () {
+    var m = getMoi();
+    if (m !== null && m.id && m.id !== etat.uid) { etat.uid = m.id; etat.charge = false; etat.adminUid = null; chargerEtat(); }
+    appliquer();
+  }, 1000);
+  setInterval(chargerEtat, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.hidden === false) chargerEtat(); });
+})();
+
+</script>
