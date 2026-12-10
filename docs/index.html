@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261209-220806">
+<meta name="build" content="20261210-061239">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -1805,6 +1805,12 @@ function voirPhoto(src, nom) {
     $('bandeau').classList.add('hidden');
   }
 
+  async function kcSupprG(m) {
+    if (!m || m.supprime) return;
+    const ok = (m.auteur === moi.id) || moi.is_admin || await kcEstAdminG();
+    if (!ok) { kcSupprMenu(m); return; }
+    if (confirm('Supprimer ce message pour tous ?')) supprimer(String(m.id));
+  }
   async function supprimer(id) {
     const m = msgs[id];
     if (!m || m.supprime || !(m.auteur === moi.id || moi.is_admin || await kcEstAdminG())) return;
@@ -1911,9 +1917,11 @@ function kcMajSupprime(m){
 }
 async function kcSupprPourTous(m){
   try{
-    var r=await sb.rpc('supprimer_pour_tous',{ p_id:String(m.id) });
+    var chem0=(m.type && m.type!=='texte') ? m.contenu : '';
+  var r=await sb.rpc('supprimer_pour_tous',{ p_id:String(m.id) });
     if(r.error) throw r.error;
     if(r.data===false){ msgFlash('Impossible de supprimer ce message'); return; }
+  try{ if(chem0) await sb.storage.from('chat').remove([chem0]); }catch(e){}
     kcMajSupprime({ id:m.id });
     msgFlash('Message supprimé pour tous');
   }catch(e){ msgFlash('Suppression impossible : '+(e.message||e)); }
@@ -2089,7 +2097,8 @@ var kcEcritTi=setInterval(function(){ kcEcritInit(); if(window.kcEcritRecv) clea
       const k = s.g ? String(s.id) : 'P' + s.id;
       if (!s.g) msgs[k] = Object.assign({}, m, { auteur: m.de, type: 'texte' });
       choisi = k;
-      if (s.g && (b.id === 'kc-b-more' || b.id === 'kc-b-info')) {
+      if (s.g && (b.id === 'kc-b-more' || b.id === 'kc-b-info' || b.id === 'kc-b-del')) {
+        if (b.id === 'kc-b-del') { kcSupprG(m); return; }
         if (b.id === 'kc-b-more' && typeof kcMenuPlusG === 'function') kcMenuPlusG(m);
         if (b.id === 'kc-b-info' && typeof kcInfosG === 'function') kcInfosG(m);
         return;
