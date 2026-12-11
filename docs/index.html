@@ -770,39 +770,59 @@ function vpnOfficielValider(){
     var f=$('vpn-off'); if(ok&&f){ f.remove(); }
   });
 }
+function vpnCopierJournal(){
+  var j='';
+  try{ j=String(AppelNatif.vpnJournal()); }catch(e){ toast('Journal indisponible : mets a jour l app'); return; }
+  if(!j){ toast('Journal vide'); return; }
+  try{
+    var ta=document.createElement('textarea'); ta.value=j; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=document.execCommand('copy'); document.body.removeChild(ta);
+    if(ok){ toast('Logs copies'); return; }
+  }catch(e){}
+  try{ navigator.clipboard.writeText(j).then(function(){ toast('Logs copies'); },function(){ toast('Copie refusee'); }); }catch(e){ toast('Copie impossible'); }
+}
 function rendreServices(){
   var s=vpnLire(), c=vpnConf(), a=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })()||(c.serveurs||[])[0];
   if(window.vpnOk===undefined){ window.vpnOk=1; vpnCharger(); }
+  var perso=!!(s&&s.ip&&s.cle);
   var champ=function(id,label,val,ph){
     return '<div style="margin-bottom:12px"><div style="color:#8fb0ff;font-size:.8rem;margin-bottom:4px">'+label+'</div>'
       +'<input id="'+id+'" value="'+vpnEsc(val)+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #1e3a8a;background:#0b1530;color:#e9edef;font-size:1rem"></div>';
   };
-  var carte=function(icone,titre,sous,perso){
-    return '<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:12px;margin-bottom:12px;border-radius:18px;background:#fff;border:2px solid #2f4fd8;box-shadow:0 4px 14px rgba(47,79,216,.35)">'
-      +'<div style="width:48px;height:48px;border-radius:50%;background:#e8eeff;display:flex;align-items:center;justify-content:center;color:#1e40af;font-size:1.5rem"><i class="fa-solid '+icone+'"></i></div>'
-      +'<div style="flex:1;min-width:0"><div style="color:#0b1b5e;font-weight:800;font-size:1.05rem">'+titre+'</div><div style="color:#555;font-weight:600">'+sous+'</div></div>'
-      +(perso?'<div onclick="vpnOuvrir()" style="text-align:center;padding:8px 12px;border-radius:14px;background:#e8eeff;color:#1e40af;font-weight:700;font-size:.8rem;cursor:pointer"><i class="fa-solid fa-gear" style="font-size:1.3rem;display:block"></i>Personnalisé</div>':'')+'</div>';
+  var carte=function(icone,titre,sous,actif,editable){
+    return '<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:12px;border-radius:18px;background:'+(actif?'#10223f':'#111b21')+';border:2px solid '+(actif?'#3b82f6':'#1f2c34')+'">'
+      +'<div style="width:46px;height:46px;border-radius:50%;background:'+(actif?'#1d4ed8':'#1f2c34')+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem"><i class="fa-solid '+icone+'"></i></div>'
+      +'<div style="flex:1;min-width:0"><div style="color:#e9edef;font-weight:800">'+titre+'</div><div style="color:#8696a0;font-weight:600;font-size:.9rem">'+sous+'</div></div>'
+      +(actif?'<i class="fa-solid fa-circle-check" style="color:#22c55e;font-size:1.4rem"></i>':'')
+      +(editable?'<div onclick="vpnOuvrir()" style="padding:8px 12px;border-radius:14px;background:#1f2c34;color:#60a5fa;font-weight:700;font-size:.75rem;cursor:pointer;text-align:center"><i class="fa-solid fa-gear" style="font-size:1.2rem;display:block"></i>Modifier</div>':'')
+      +'</div>';
   };
-  var h='<div style="margin:-12px -12px 0;padding:22px 16px 18px;text-align:center;position:relative;background:linear-gradient(160deg,#0a1a6b,#1d4ed8);color:#fff">'
-    +'<div onclick="vpnMenu()" style="position:absolute;top:10px;right:12px;padding:6px 12px;font-size:1.4rem;cursor:pointer"><i class="fa-solid fa-ellipsis-vertical"></i></div>'
-    +'<i class="fa-solid fa-shield-halved" style="font-size:2.6rem"></i>'
-    +'<div style="font-size:2rem;font-weight:800;font-style:italic">Exauch<span style="color:#38bdf8">VPN</span></div>'
-    +'<div style="font-style:italic;opacity:.9">Connect · Browse · Be Free</div></div>'
-    +'<div style="text-align:center;margin:14px 0"><span style="display:inline-block;padding:8px 16px;border-radius:20px;background:#0a1a6b;color:#fff;font-size:.85rem"><i class="fa-solid fa-gear"></i> Version : '+vpnEsc(c.version||'1.0')+' | Réseau : '+(navigator.onLine?'En ligne':'Hors ligne')+'</span></div>'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#8fb0ff;font-weight:700">'
-    +'<div><i class="fa-solid fa-cloud-arrow-up"></i> <span id="vpn-up">0</span></div>'
-    +'<div style="text-align:center"><div id="vpn-etat" style="font-size:1.5rem;font-weight:800;color:#60a5fa">Déconnecté</div><div id="vpn-chrono" style="color:#e9edef">00:00:00</div></div>'
-    +'<div><i class="fa-solid fa-cloud-arrow-down"></i> <span id="vpn-down">0</span></div></div>'
-    +carte('fa-earth-africa','Auto Server',a?vpnEsc(a.nom||'Serveur par défaut'):'Aucun serveur disponible',false)
-    +carte('fa-server',vpnEsc(s.nom||'Mon serveur'),s.ip?vpnEsc(s.ip+':'+s.port):'Aucun serveur',true)
-    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:18px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.6rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
-    +'<div style="text-align:center;margin:10px 0 22px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:130px;height:130px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div></div>'
-    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;border-radius:20px;background:#fff;color:#0b1b5e">'
-    +'<i class="fa-solid fa-stopwatch" style="font-size:2.2rem;color:#1d4ed8"></i>'
-    +'<div style="flex:1"><div style="color:#1d4ed8;font-weight:700">Temps restant</div><div id="vpn-reste" style="font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'
+  var items=['vpnMettreAJour|Mettre à jour la liste','vpnImporter|Importer un serveur','vpnExporter|Transférer mon serveur','vpnEffacerPerso|Effacer mon serveur','vpnEffacerDonnees|Effacer les données','vpnCopierJournal|Copier les logs','vpnRedemarrer|Redémarrer'].concat((typeof moi!=='undefined'&&moi&&moi.is_supreme)?['vpnOfficiel|Serveur officiel (admin)']:[]);
+  var menu=items.map(function(x){ var p=x.split('|'); return '<div onclick="vpnMenu();'+p[0]+'()" style="padding:14px 18px;color:#e9edef;font-weight:600">'+p[1]+'</div>'; }).join('');
+  var h='<div style="position:sticky;top:8px;height:0;z-index:6;text-align:right;overflow:visible"><div onclick="vpnMenu()" style="display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;margin:8px 8px 0 0;border-radius:50%;background:rgba(11,21,48,.8);color:#fff;font-size:1.2rem;cursor:pointer"><i class="fa-solid fa-ellipsis-vertical"></i></div></div>'
+    +'<div style="margin:-12px -12px 0;padding:26px 16px 22px;text-align:center;background:linear-gradient(160deg,#0a1a6b,#1d4ed8);color:#fff;border-radius:0 0 28px 28px">'
+    +'<i class="fa-solid fa-shield-halved" style="font-size:2.2rem"></i>'
+    +'<div style="font-size:1.9rem;font-weight:800;font-style:italic">Exauch<span style="color:#38bdf8">VPN</span></div>'
+    +'<div style="font-style:italic;opacity:.9">Connect · Browse · Be Free</div>'
+    +'<div style="margin-top:10px"><span style="display:inline-block;padding:6px 14px;border-radius:20px;background:rgba(10,26,107,.85);font-size:.8rem"><i class="fa-solid fa-gear"></i> Version : '+vpnEsc(c.version||'1.0')+' | Réseau : '+(navigator.onLine?'En ligne':'Hors ligne')+'</span></div></div>'
+    +'<div style="margin:16px 0 14px;padding:16px;border-radius:22px;background:#111b21;border:1px solid #1f2c34">'
+    +'<div style="text-align:center"><div id="vpn-etat" style="font-size:1.8rem;font-weight:800;color:#60a5fa">Déconnecté</div><div id="vpn-chrono" style="color:#e9edef;font-size:1.15rem;letter-spacing:2px;margin-top:2px">00:00:00</div></div>'
+    +'<div style="display:flex;gap:10px;--g:10px;margin-top:14px">'
+    +'<div style="flex:1;padding:10px;border-radius:14px;background:#0b141a;text-align:center;color:#8fb0ff;font-weight:700"><i class="fa-solid fa-cloud-arrow-up"></i> <span id="vpn-up">0</span></div>'
+    +'<div style="flex:1;padding:10px;border-radius:14px;background:#0b141a;text-align:center;color:#8fb0ff;font-weight:700"><i class="fa-solid fa-cloud-arrow-down"></i> <span id="vpn-down">0</span></div></div></div>'
+    +'<div style="color:#8696a0;font-size:.75rem;font-weight:700;letter-spacing:1px;margin:4px 4px 8px">SERVEUR</div>'
+    +carte('fa-earth-africa','Auto Server',a?vpnEsc(a.nom||'Serveur par défaut'):'Aucun serveur disponible',(!perso&&!!a),false)
+    +carte('fa-server',vpnEsc(s.nom||'Mon serveur'),s.ip?'Serveur personnalisé · port '+vpnEsc(s.port):'Aucun serveur',perso,true)
+    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:6px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.5rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
+    +'<div style="text-align:center;margin:18px 0 8px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:140px;height:140px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3.2rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div>'
+    +'<div style="color:#8696a0;font-size:.85rem;margin-top:14px">Touche le bouton pour te connecter ou te déconnecter</div></div>'
+    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;border-radius:20px;background:#111b21;border:1px solid #1f2c34;margin-bottom:12px">'
+    +'<i class="fa-solid fa-stopwatch" style="font-size:2rem;color:#60a5fa"></i>'
+    +'<div style="flex:1"><div style="color:#8fb0ff;font-weight:700;font-size:.85rem">Temps restant</div><div id="vpn-reste" style="color:#e9edef;font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'
     +'<div onclick="vpnAjouter()" style="padding:12px 14px;border-radius:14px;background:#e11d1d;color:#fff;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> Ajouter Durée</div></div>'
-    +'<div id="vpn-menu" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.5)" onclick="vpnMenu()"><div style="position:absolute;top:100px;right:14px;width:240px;background:#fff;border-radius:14px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.4)">'
-    +['vpnMettreAJour|Mettre à jour la liste','vpnImporter|Importer un serveur','vpnExporter|Transférer mon serveur','vpnEffacerPerso|Effacer mon serveur','vpnEffacerDonnees|Effacer les données','vpnRedemarrer|Redémarrer'].concat((typeof moi!=='undefined'&&moi&&moi.is_supreme)?['vpnOfficiel|Serveur officiel (admin)']:[]).map(function(x){ var p=x.split('|'); return '<div onclick="vpnMenu();'+p[0]+'()" style="padding:14px 18px;color:#0b1b5e;font-weight:600">'+p[1]+'</div>'; }).join('')+'</div></div>'
+    +'<div style="height:130px"></div>'
+    +'<div id="vpn-menu" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.5)" onclick="vpnMenu()"><div style="position:absolute;top:100px;right:14px;width:250px;background:#14202b;border:1px solid #1f2c34;border-radius:14px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.4)">'+menu+'</div></div>'
     +'<div id="vpn-fiche" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.7);align-items:flex-end">'
     +'<div style="width:100%;box-sizing:border-box;padding:18px;border-radius:22px 22px 0 0;background:#0b1530;max-height:90%;overflow:auto">'
     +'<div style="font-size:1.2rem;font-weight:800;color:#e9edef;margin-bottom:14px">Personnalisé : mon serveur</div>'

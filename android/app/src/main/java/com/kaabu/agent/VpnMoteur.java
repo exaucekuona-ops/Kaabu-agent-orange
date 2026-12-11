@@ -12,6 +12,7 @@ public class VpnMoteur {
   public static long duree() { if (xray) { return XrayService.duree(); } return 0; }
 
   public static String octets() { if (xray) { return XrayService.octets(); } return "0,0"; }
+  public static String journal() { return XrayService.journal(); }
 
   public static void demarrer(final Context ctx, final String texte) {
     appCtx = ctx.getApplicationContext();

@@ -57,6 +57,8 @@ public class MainActivity extends BridgeActivity {
     public long vpnDuree() { return VpnMoteur.duree(); }
     @JavascriptInterface
     public String vpnOctets() { return VpnMoteur.octets(); }
+    @JavascriptInterface
+    public String vpnJournal() { return VpnMoteur.journal(); }
 
     @JavascriptInterface
     public String majDemarrer(String url, String version) {
