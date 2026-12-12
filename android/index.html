@@ -1161,7 +1161,6 @@ $('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Ad
 
   async function envoyerAnnonce() {
     if (!moi.is_supreme) return;
-    const t = (prompt('Annonce pour le Groupe général :') || '').trim();
     if (!t) return;
     if (!confirm('Envoyer cette annonce à tous dans le Groupe général ?')) return;
     const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '📢 ANNONCE\n' + t, groupe_id: null });
@@ -1303,7 +1302,7 @@ function avLocalNet(chemin, urlPub){
   }
 
   function texteMsg(m) {
-    return esc(m.contenu) + (m.modifie ? ' <small style="color:#8696a0">(modifié)</small>' : '');
+    return '<span style="white-space:pre-wrap">' + esc(m.contenu) + '</span>' + (m.modifie ? ' <small style="color:#8696a0">(modifié)</small>' : '');
   }
 
   function tombe(m) {
