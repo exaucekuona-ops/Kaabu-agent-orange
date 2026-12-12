@@ -11,16 +11,15 @@ import libv2ray.CoreCallbackHandler;
 import libv2ray.CoreController;
 import libv2ray.Libv2ray;
 import org.json.JSONObject;
-import com.trilead.ssh2.Connection;
-import com.trilead.ssh2.DynamicPortForwarder;
 
 public class XrayService extends VpnService {
   private static volatile String etat = "deconnecte";
   private static volatile long debut = 0;
+  private static volatile long baseTx = 0;
+  private static volatile long baseRx = 0;
+  private static final String CANAL = "exauchvpn_canal";
   private CoreController ctrl = null;
   private ParcelFileDescriptor tun = null;
-  private Connection ssh = null;
-  private DynamicPortForwarder dpf = null;
 
   public static String etat() { return etat; }
   private static final StringBuilder LOG = new StringBuilder();
@@ -37,7 +36,6 @@ public class XrayService extends VpnService {
   private volatile boolean relance = false;
   private Network dernierReseau = null;
   private String cfgSave = null;
-  private String sshSave = null;
 
   private void surveillerReseau() {
     if (Build.VERSION.SDK_INT < 24) { return; }
@@ -53,7 +51,7 @@ public class XrayService extends VpnService {
           relance = true; jlog("Reseau change : reconnexion");
           new Thread(new Runnable() {
             public void run() {
-              try { nettoyer(); etat = "connexion"; demarrer(cfgSave, sshSave); } finally { relance = false; }
+              try { nettoyer(); etat = "connexion"; demarrer(cfgSave); } finally { relance = false; }
             }
           }).start();
         }
@@ -70,9 +68,25 @@ public class XrayService extends VpnService {
     if (etat.equals("connecte") && debut > 0) { return (System.currentTimeMillis() - debut) / 1000; }
     return 0;
   }
-  public static String octets() { return "0,0"; }
+  public static String octets() {
+    try {
+      if (debut <= 0) { return "0,0"; }
+      int u = android.os.Process.myUid();
+      long tx = android.net.TrafficStats.getUidTxBytes(u);
+      long rx = android.net.TrafficStats.getUidRxBytes(u);
+      if (tx < 0 || rx < 0) { return "0,0"; }
+      return Math.max(0, tx - baseTx) + "," + Math.max(0, rx - baseRx);
+    } catch (Throwable e) { return "0,0"; }
+  }
 
   public static String config(String ip, String port, String uuid, String sni, String chemin) {
+    return config(ip, port, uuid, sni, chemin, "", "");
+  }
+
+  public static String config(String ip, String port, String uuid, String sni, String chemin, String hote, String empreinte) {
+    String pin = empreinte == null ? "" : empreinte.replaceAll("[^0-9a-fA-F]", "").toLowerCase();
+    if (pin.length() == 0) { pin = "c71509e8a9f5009b79463792558c440eaf708a988a749a7a6620fae88c982143"; }
+    if (pin.length() != 64) { throw new IllegalArgumentException("empreinte invalide (64 caracteres hexa)"); }
     String h = sni.length() > 0 ? sni : ip;
     String p = chemin == null ? "" : chemin.trim(); if (p.length() == 0) { throw new IllegalArgumentException("Chemin WebSocket vide : remplis le champ Chemin du VPN (ex: /vpnjantit)"); } if (!p.startsWith("/")) { p = "/" + p; }
     return "{\"log\":{\"loglevel\":\"warning\"},"
@@ -80,16 +94,24 @@ public class XrayService extends VpnService {
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
       + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
-      + "\"streamSettings\":{\"network\":\"ws\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":" + JSONObject.quote(h) + ",\"pinnedPeerCertSha256\":\"c71509e8a9f5009b79463792558c440eaf708a988a749a7a6620fae88c982143\"},"
-      + "\"wsSettings\":{\"path\":" + JSONObject.quote(p) + ",\"headers\":{\"Host\":" + JSONObject.quote(h) + "}}}},"
+      + "\"streamSettings\":{\"network\":\"ws\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":" + JSONObject.quote(h) + ",\"pinnedPeerCertSha256\":\"" + pin + "\"},"
+      + "\"wsSettings\":{\"path\":" + JSONObject.quote(p) + ",\"headers\":{\"Host\":" + JSONObject.quote(hote != null && hote.trim().length() > 0 ? hote.trim() : h) + "}}}},"
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
-  public static String configSsh(int portLocal) {
+  public static String configKcp(String ip, String port, String uuid, String seed) {
+    return configKcp(ip, port, uuid, seed, "none");
+  }
+
+  public static String configKcp(String ip, String port, String uuid, String seed, String entete) {
+    String te = (entete == null || entete.trim().length() == 0) ? "none" : entete.trim();
+    if (!te.matches("none|srtp|utp|wechat-video|dtls|wireguard")) { throw new IllegalArgumentException("en-tete mKCP inconnu : " + te); }
     return "{\"log\":{\"loglevel\":\"warning\"},"
       + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
-      + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"socks\",\"settings\":{\"servers\":[{\"address\":\"127.0.0.1\",\"port\":" + portLocal + "}]}},"
+      + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
+      + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
+      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2,\"header\":{\"type\":" + JSONObject.quote(te) + "},\"seed\":" + JSONObject.quote(seed) + "}}},"
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
@@ -97,26 +119,17 @@ public class XrayService extends VpnService {
   public int onStartCommand(Intent intent, int flags, int startId) {
     if (intent != null && "STOP".equals(intent.getAction())) { arreter(); return START_NOT_STICKY; }
     final String cfg = intent == null ? null : intent.getStringExtra("config");
-    final String sshInfo = intent == null ? null : intent.getStringExtra("ssh");
-    if (cfg == null && sshInfo == null) { etat = "erreur:config vide"; return START_NOT_STICKY; }
-    etat = "connexion"; jlog("Demarrage du VPN"); cfgSave = cfg; sshSave = sshInfo; if (netCb == null) { surveillerReseau(); }
+    if (cfg == null) { etat = "erreur:config vide"; return START_NOT_STICKY; }
+    etat = "connexion"; premierPlan(); jlog("Demarrage du VPN"); cfgSave = cfg; if (netCb == null) { surveillerReseau(); }
     new Thread(new Runnable() {
-      public void run() { demarrer(cfg, sshInfo); }
+      public void run() { demarrer(cfg); }
     }).start();
     return START_NOT_STICKY;
   }
 
-  private void demarrer(String cfgIn, String sshInfo) {
+  private void demarrer(String cfgIn) {
     try {
       String cfg = cfgIn;
-      if (sshInfo != null) {
-        String[] a = sshInfo.split("\\|", 4);
-        ssh = new Connection(a[0], Integer.parseInt(a[1].trim()));
-        ssh.connect(null, 15000, 15000);
-        if (!ssh.authenticateWithPassword(a[2], a[3])) { throw new Exception("SSH: nom ou mot de passe refuse"); }
-        dpf = ssh.createDynamicPortForwarder(10809);
-        cfg = configSsh(10809);
-      }
       Builder b = new Builder();
       b.setSession("ExauchVPN").addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0)
        .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8").setMtu(1500);
@@ -129,7 +142,7 @@ public class XrayService extends VpnService {
         public long shutdown() { return 0; }
         public long startup() { return 0; }
       });
-      ctrl.startLoop(cfg, tun.getFd());
+      ctrl.startLoop(cfg, tun.getFd()); try { int u = android.os.Process.myUid(); baseTx = Math.max(0, android.net.TrafficStats.getUidTxBytes(u)); baseRx = Math.max(0, android.net.TrafficStats.getUidRxBytes(u)); } catch (Throwable e) { baseTx = 0; baseRx = 0; }
       debut = System.currentTimeMillis();
       etat = "connexion"; final Object cc = ctrl; new Thread(new Runnable() { public void run() { String r = "erreur:serveur injoignable (verifie chemin, SNI, certificat)"; for (int i = 0; i < 3; i++) { try { if (ctrl != cc) { return; } long d = ctrl.measureDelay("https://www.gstatic.com/generate_204"); if (d >= 0) { r = null; break; } } catch (Throwable e) { r = "erreur:" + String.valueOf(e.getMessage()); } try { Thread.sleep(1500); } catch (Throwable e) { } } if (ctrl != cc) { return; } if (r == null) { debut = System.currentTimeMillis(); etat = "connecte"; jlog("Connecte : test serveur OK"); } else { nettoyer(); etat = r; jlog(r); } } }).start();
     } catch (Throwable e) {
@@ -138,10 +151,41 @@ public class XrayService extends VpnService {
     }
   }
 
+  private void premierPlan() {
+    try {
+      android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+      android.app.Notification.Builder nb;
+      if (Build.VERSION.SDK_INT >= 26) {
+        if (nm != null && nm.getNotificationChannel(CANAL) == null) {
+          android.app.NotificationChannel ch = new android.app.NotificationChannel(CANAL, "ExauchVPN", android.app.NotificationManager.IMPORTANCE_LOW);
+          nm.createNotificationChannel(ch);
+        }
+        nb = new android.app.Notification.Builder(this, CANAL);
+      } else {
+        nb = new android.app.Notification.Builder(this);
+      }
+      int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0);
+      Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName());
+      if (li != null) { nb.setContentIntent(android.app.PendingIntent.getActivity(this, 0, li, fl)); }
+      Intent st = new Intent(this, XrayService.class).setAction("STOP");
+      nb.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Deconnecter", android.app.PendingIntent.getService(this, 1, st, fl));
+      nb.setContentTitle("ExauchVPN").setContentText("VPN actif").setSmallIcon(android.R.drawable.ic_lock_lock).setOngoing(true);
+      android.app.Notification n = nb.build();
+      if (Build.VERSION.SDK_INT >= 34) {
+        startForeground(7711, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED);
+      } else {
+        startForeground(7711, n);
+      }
+    } catch (Throwable e) {
+      jlog("Notification : " + String.valueOf(e.getMessage()));
+    }
+  }
+
+  private void retirerPremierPlan() {
+    try { stopForeground(true); } catch (Throwable e) { }
+  }
+
   private void nettoyer() {
-    try { if (dpf != null) { dpf.close(); } } catch (Throwable e) { }
-    try { if (ssh != null) { ssh.close(); } } catch (Throwable e) { }
-    dpf = null; ssh = null;
     try { if (ctrl != null) { ctrl.stopLoop(); } } catch (Throwable e) { }
     try { if (tun != null) { tun.close(); } } catch (Throwable e) { }
     ctrl = null; tun = null; debut = 0;
@@ -149,7 +193,7 @@ public class XrayService extends VpnService {
 
   private void arreter() {
     nettoyer(); arreterReseau();
-    etat = "deconnecte"; jlog("Deconnecte");
+    etat = "deconnecte"; jlog("Deconnecte"); retirerPremierPlan();
     stopSelf();
   }
 

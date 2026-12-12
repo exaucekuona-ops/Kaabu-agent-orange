@@ -16,10 +16,13 @@ public class VpnMoteur {
 
   public static void demarrer(final Context ctx, final String texte) {
     appCtx = ctx.getApplicationContext();
-    if (texte != null && texte.startsWith("ssh|")) {
+    if (texte != null && texte.startsWith("kcp|")) {
       try {
+        String[] k = texte.split("\\|", -1);
+        if (k.length < 5 || k[4].trim().isEmpty()) { xray = false; etat = "erreur:seed mKCP manquant"; return; }
+        String cfgK = XrayService.configKcp(k[1], k[2], k[3], k[4].trim(), k.length > 5 ? k[5] : "none");
         xray = true;
-        appCtx.startService(new android.content.Intent(appCtx, XrayService.class).putExtra("ssh", texte.substring(4)));
+        appCtx.startService(new android.content.Intent(appCtx, XrayService.class).putExtra("config", cfgK));
       } catch (Throwable e) {
         xray = false;
         etat = "erreur:" + String.valueOf(e.getMessage());
@@ -33,7 +36,7 @@ public class VpnMoteur {
     }
     try {
       String[] a = texte.split("\\|", -1);
-      String cfg = XrayService.config(a[1], a[2], a[3], a[4], a[5]);
+      String cfg = XrayService.config(a[1], a[2], a[3], a[4], a[5], a.length > 6 ? a[6] : "", a.length > 7 ? a[7] : "");
       xray = true;
       appCtx.startService(new android.content.Intent(appCtx, XrayService.class).putExtra("config", cfg));
     } catch (Throwable e) {
