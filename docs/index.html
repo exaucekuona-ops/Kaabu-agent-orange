@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261210-205346">
+<meta name="build" content="20261212-111120">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -627,9 +627,8 @@ function vpnConnecter(){
   if(!cle){ toast('Aucun serveur configuré'); return; }
   var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
   var src=(s&&s.ip&&s.cle)?s:o;
-  if(xr&&xr.uuid&&src){ AppelNatif.vpnConnecter('xray|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.sni||'')+'|'+(xr.chemin||'')); }
-  else if(xr&&xr.user&&src){ AppelNatif.vpnConnecter('ssh|'+src.ip+'|'+src.port+'|'+xr.user+'|'+(xr.mdp||'')); }
-  else{ toast('Config invalide : UUID ou utilisateur manquant'); return; }
+  if(xr&&xr.uuid&&src&&xr.type==='kcp'){ AppelNatif.vpnConnecter('kcp|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'none')); } else if(xr&&xr.uuid&&src){ AppelNatif.vpnConnecter('xray|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.sni||'')+'|'+(xr.chemin||'')+'|'+(xr.hote||'')+'|'+(xr.empreinte||'')); }
+  else{ toast('Config invalide : UUID manquant'); return; }
   toast('Connexion…');
 }
 async function vpnAjouter(){
@@ -747,26 +746,104 @@ function vpnOfficiel(){
         +champ('vo-port','fa-plug','Port','443',o.port,'Le numéro de la porte d’entrée : 443 pour Xray avec TLS.','inputmode="numeric" ')
       +'</div>'
       +'<div style="'+card+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-key"></i>XRAY</div>'
+        +'<div style="'+tit+'"><i class="fa-solid fa-tower-broadcast"></i>TRANSPORT</div>'
+        +'<div style="display:flex;gap:8px;--g:8px;margin-top:10px">'+voBtnT('vo-t-ws','WebSocket + TLS',x.type!=='kcp')+voBtnT('vo-t-kcp','mKCP (UDP)',x.type==='kcp')+'</div>'
+        +'<input type="hidden" id="vo-type" value="'+(x.type==='kcp'?'kcp':'ws')+'">'
+        +'<div style="'+hint+'">WebSocket + TLS passe par TCP. mKCP passe par UDP, plus rapide sur réseau instable.</div>'
+      +'</div>'
+      +'<div style="'+card+'">'
+        +'<div style="'+tit+'"><i class="fa-solid fa-key"></i>IDENTITÉ</div>'
         +'<div style="'+lab+'"><i class="fa-solid fa-lock" style="width:16px;text-align:center"></i>UUID</div>'
         +'<div style="display:flex;gap:8px;--g:8px"><input id="vo-uuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="'+vpnEsc(x.uuid||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
         +'<button onclick="voGenererUuid()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
-        +'<div style="'+hint+'">Le mot de passe de ton serveur : le même UUID doit être sur le serveur.</div>'
-        +champ('vo-sni','fa-shield','SNI','mon-domaine.com',x.sni,'Le nom de domaine du certificat TLS (souvent le même que l’adresse).')
+        +'<div style="'+hint+'">Le même UUID doit être sur le serveur.</div>'
+      +'</div>'
+      +'<div id="vo-bloc-ws" style="'+card+(x.type==='kcp'?';display:none':'')+'">'
+        +'<div style="'+tit+'"><i class="fa-solid fa-lock"></i>WEBSOCKET + TLS</div>'
+        +champ('vo-sni','fa-shield','SNI','mon-domaine.com',x.sni,'Nom de domaine du certificat TLS.')
         +champ('vo-chemin','fa-route','Chemin WebSocket','/ws',x.chemin,'Doit être identique sur le serveur (ex : /ws).')
+        +champ('vo-hote','fa-heading','En-tête Host','vide = identique au SNI',x.hote,'Valeur de Host envoyée au serveur. Modifiable ici, sans recompiler.')
+        +champ('vo-empreinte','fa-fingerprint','Empreinte du certificat','64 caractéres hexa (vide = défaut)',x.empreinte,'Sur le serveur : openssl x509 -in /etc/xray/server.crt -outform DER | sha256sum')
+      +'</div>'
+      +'<div id="vo-bloc-kcp" style="'+card+(x.type==='kcp'?'':';display:none')+'">'
+        +'<div style="'+tit+'"><i class="fa-solid fa-satellite-dish"></i>MKCP (UDP)</div>'
+        +'<div style="'+lab+'"><i class="fa-solid fa-key" style="width:16px;text-align:center"></i>Seed</div>'
+        +'<div style="display:flex;gap:8px;--g:8px"><input id="vo-seed" placeholder="clé du transport" value="'+vpnEsc(x.seed||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
+        +'<button onclick="voGenererSeed()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
+        +'<div style="'+hint+'">Le même seed doit être sur le serveur.</div>'
+        +'<div style="'+lab+'"><i class="fa-solid fa-mask" style="width:16px;text-align:center"></i>En-tête mKCP</div>'
+        +'<select id="vo-entete" style="'+inp+'">'+['none','srtp','utp','wechat-video','dtls','wireguard'].map(function(v){ return '<option value="'+v+'"'+((x.entete||'none')===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>'
+        +'<div style="'+hint+'">Déguisement du trafic UDP. Identique sur le serveur (none = aucun).</div>'
       +'</div>'
       +'<div style="'+card+'">'
-      +'<div style="'+tit+'"><i class="fa-solid fa-terminal"></i>SSH</div>'
-      +champ('vo-ssh-user','fa-user','Utilisateur','mon-utilisateur',x.user,'Le nom du compte SSH de ton serveur.')
-      +champ('vo-ssh-mdp','fa-lock','Mot de passe','mot de passe',x.mdp,'Pour le SSH, laisse l UUID vide.')
+        +'<div style="'+tit+'"><i class="fa-solid fa-bolt"></i>OUTILS RAPIDES</div>'
+        +'<div style="display:flex;flex-direction:column;gap:8px;--g:8px;margin-top:10px">'
+          +'<button onclick="voCommandeServeur()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Copier la commande serveur</button>'
+          +'<button onclick="voCopierConfig()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Copier la config</button>'
+          +'<button onclick="voColler()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Coller une config</button></div>'
+        +'<div style="'+hint+'">La commande serveur applique ces réglages sur ton serveur en un seul collage.</div>
       +'</div>'
       +'<button onclick="vpnOfficielValider()" style="width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:1.05rem;margin-bottom:10px;box-shadow:0 6px 18px rgba(37,99,235,.4)"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>'
       +'<button onclick="$(\'vpn-off\').remove()" style="width:100%;padding:14px;border:1px solid #3b82f6;border-radius:14px;background:transparent;color:#60a5fa;font-weight:700;font-size:1rem">Fermer</button></div>';
     document.body.appendChild(d);
   });
 }
+function voStyleT(on){ return on?'background:#2563eb;color:#fff':'background:transparent;color:#93c5fd'; }
+function voBtnT(id,label,on){ return '<button id="'+id+'" onclick="voTransport(\''+(id==='vo-t-kcp'?'kcp':'ws')+'\')" style="flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(on)+'">'+label+'</button>'; }
+function voTransport(t){
+  var k=(t==='kcp');
+  $('vo-type').value=k?'kcp':'ws';
+  $('vo-bloc-ws').style.display=k?'none':'';
+  $('vo-bloc-kcp').style.display=k?'':'none';
+  $('vo-t-ws').setAttribute('style','flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(!k));
+  $('vo-t-kcp').setAttribute('style','flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(k));
+}
+function voVal(id){ var e=$(id); return e?String(e.value||'').trim():''; }
+function voCollecter(){
+  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none')};
+}
+function voGenererSeed(){
+  var s='';
+  try{ var a=new Uint8Array(8); crypto.getRandomValues(a); for(var i=0;i<a.length;i++){ s+=('0'+a[i].toString(16)).slice(-2); } }catch(err){ s=Math.random().toString(16).slice(2,18); }
+  $('vo-seed').value=s;
+  toast('Seed généré : mets le même sur ton serveur');
+}
+function voCopier(txt,msg){
+  try{ navigator.clipboard.writeText(txt).then(function(){ toast(msg); },function(){ toast('Copie impossible'); }); }
+  catch(err){ toast('Copie impossible'); }
+}
+function voCopierConfig(){
+  voCopier(JSON.stringify({nom:voVal('vo-nom'),ip:voVal('vo-ip'),port:voVal('vo-port'),cle:voCollecter()}),'Config copiée');
+}
+function voAppliquer(t){
+  var d=null; try{ d=JSON.parse(t); }catch(err){}
+  if(!d||!d.cle){ toast('Config invalide'); return; }
+  var c=d.cle; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(err){ c={}; } }
+  function put(id,v){ var el=$(id); if(el&&v!==undefined&&v!==null){ el.value=v; } }
+  put('vo-nom',d.nom); put('vo-ip',d.ip); put('vo-port',d.port);
+  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none');
+  voTransport(c.type==='kcp'?'kcp':'ws');
+  toast('Config collée : vérifie puis Enregistre');
+}
+function voColler(){
+  try{ navigator.clipboard.readText().then(voAppliquer,function(){ toast('Lecture du presse-papiers refusée'); }); }
+  catch(err){ toast('Lecture du presse-papiers impossible'); }
+}
+function voCommandeServeur(){
+  var c=voCollecter(), k=(c.type==='kcp'), port=parseInt(voVal('vo-port'),10)||443, st;
+  if(!c.uuid){ toast('UUID manquant'); return; }
+  if(k){
+    if(!c.seed){ toast('Seed manquant'); return; }
+    st={network:'kcp',kcpSettings:{mtu:1350,tti:20,uplinkCapacity:50,downlinkCapacity:100,congestion:false,readBufferSize:2,writeBufferSize:2,header:{type:c.entete},seed:c.seed}};
+  } else {
+    st={network:'ws',security:'tls',tlsSettings:{certificates:[{certificateFile:'/etc/xray/server.crt',keyFile:'/etc/xray/server.key'}]},wsSettings:{path:c.chemin||'/ws'}};
+  }
+  var cfg={log:{loglevel:'info'},dns:{servers:['1.1.1.1','8.8.8.8']},inbounds:[{port:port,protocol:'vless',settings:{clients:[{id:c.uuid}],decryption:'none'},streamSettings:st}],outbounds:[{protocol:'freedom',settings:{domainStrategy:'UseIPv4'}}]};
+  var cmd="cp /usr/local/etc/xray/config.json /root/config-xray-avant.json 2>/dev/null; cat > /usr/local/etc/xray/config.json <<'EOF'\n"+JSON.stringify(cfg)+"\nEOF\nxray run -test -config /usr/local/etc/xray/config.json && systemctl restart xray && sleep 2 && systemctl is-active xray && ss -"+(k?'u':'t')+"lnp | grep ':"+port+"'";
+  voCopier(cmd,'Commande serveur copiée : colle-la sur ton serveur');
+}
 function vpnOfficielValider(){
-  vpnOfficielSauver({nom:$('vo-nom').value,ip:$('vo-ip').value,port:$('vo-port').value,cle:JSON.stringify({uuid:$('vo-uuid').value.trim(),sni:$('vo-sni').value.trim(),chemin:$('vo-chemin').value.trim(),type:'ws',user:$('vo-ssh-user').value.trim(),mdp:$('vo-ssh-mdp').value})}).then(function(ok){
+  vpnOfficielSauver({nom:$('vo-nom').value,ip:$('vo-ip').value,port:$('vo-port').value,cle:JSON.stringify(voCollecter())}).then(function(ok){
     var f=$('vpn-off'); if(ok&&f){ f.remove(); }
   });
 }
