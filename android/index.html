@@ -1159,8 +1159,39 @@ $('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Ad
     try { await sb.from('journal_admin').insert({ admin_id: moi.id, admin_nom: moi.nom || '', action: action, cible_nom: cible || '', detail: detail || '' }); } catch (e) {}
   }
 
+  function kcSaisieMulti(titre) {
+    return new Promise(function (ok) {
+      var f = document.createElement("div");
+      f.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:99999;display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto";
+      var b = document.createElement("div");
+      b.style.cssText = "background:#233138;color:#e9edef;border-radius:16px;padding:16px;width:min(94vw,440px);display:flex;flex-direction:column;max-height:60vh;margin-top:4vh";
+      var h = document.createElement("div");
+      h.style.cssText = "font-weight:700;margin-bottom:10px;flex:none";
+      h.textContent = titre;
+      var t = document.createElement("textarea");
+      t.rows = 5;
+      t.style.cssText = "width:100%;box-sizing:border-box;flex:1 1 auto;min-height:90px;overflow-y:auto;resize:none;background:#111b21;color:#e9edef;border:1px solid #2a3942;border-radius:10px;padding:10px;font-size:16px;font-family:inherit;white-space:pre-wrap";
+      var r = document.createElement("div");
+      r.style.cssText = "display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex:none";
+      function fin(v) { f.remove(); ok(v); }
+      var a = document.createElement("button");
+      a.textContent = "Annuler";
+      a.style.cssText = "padding:12px 20px;border:0;border-radius:20px;background:#2a3942;color:#e9edef;font-size:1rem";
+      a.onclick = function () { fin(""); };
+      var e = document.createElement("button");
+      e.textContent = "Envoyer";
+      e.style.cssText = "padding:12px 20px;border:0;border-radius:20px;background:#00a884;color:#111b21;font-weight:700;font-size:1rem";
+      e.onclick = function () { fin(t.value); };
+      r.appendChild(a); r.appendChild(e);
+      b.appendChild(h); b.appendChild(t); b.appendChild(r);
+      f.appendChild(b); document.body.appendChild(f);
+      t.focus();
+    });
+  }
+
   async function envoyerAnnonce() {
     if (!moi.is_supreme) return;
+    const t = ((await kcSaisieMulti("Annonce pour le Groupe général")) || "").trim();
     if (!t) return;
     if (!confirm('Envoyer cette annonce à tous dans le Groupe général ?')) return;
     const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '📢 ANNONCE\n' + t, groupe_id: null });
@@ -6590,12 +6621,26 @@ setTimeout(ecrireVu,5000);
   function appliquer() {
     var t = document.getElementById('texte');
     if (t === null) return;
+    var s = document.getElementById('saisie');
+    var b = document.getElementById('bande-ferme');
     if (bloque()) {
-      if (t.__ferme !== true) { t.__ferme = true; t.__ph = t.placeholder; }
+      if (s && s.parentNode) {
+        s.style.display = 'none';
+        if (!b && !document.getElementById('avis-retire')) {
+          b = document.createElement('div');
+          b.id = 'bande-ferme';
+          b.style.cssText = 'padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;background:#202c33;color:#8696a0;font-size:.95rem;line-height:1.35';
+          b.textContent = '🔒 Seuls les admins peuvent envoyer des messages';
+          s.parentNode.insertBefore(b, s);
+        }
+      }
+      t.__ferme = true;
       t.disabled = true;
-      t.placeholder = '🔒 Seuls les admins peuvent envoyer des messages';
     } else if (t.__ferme === true) {
-      t.__ferme = false; t.disabled = false; t.placeholder = t.__ph || 'Message';
+      t.__ferme = false;
+      t.disabled = false;
+      if (s) s.style.display = '';
+      if (b) b.remove();
     }
   }
   async function chargerEtat() {
