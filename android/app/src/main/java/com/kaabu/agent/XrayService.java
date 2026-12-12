@@ -111,7 +111,7 @@ public class XrayService extends VpnService {
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
       + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
-      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2,\"header\":{\"type\":" + JSONObject.quote(te) + "},\"seed\":" + JSONObject.quote(seed) + "}}},"
+      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2}}},"
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
