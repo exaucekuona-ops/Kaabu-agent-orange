@@ -99,19 +99,24 @@ public class XrayService extends VpnService {
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
-  public static String configKcp(String ip, String port, String uuid, String seed) {
-    return configKcp(ip, port, uuid, seed, "none");
-  }
-
-  public static String configKcp(String ip, String port, String uuid, String seed, String entete) {
-    String te = (entete == null || entete.trim().length() == 0) ? "none" : entete.trim();
-    if (!te.matches("none|srtp|utp|wechat-video|dtls|wireguard")) { throw new IllegalArgumentException("en-tete mKCP inconnu : " + te); }
+  public static String configKcp(String ip, String port, String uuid, String seed, String entete, String chiffrement) {
+    String te = (entete == null) ? "none" : entete.trim();
+    if (te.length() == 0) { te = "none"; }
+    if (te.equals("wechat-video")) { te = "wechat"; }
+    if (!te.matches("none|dns|srtp|utp|wechat|dtls|wireguard")) { throw new IllegalArgumentException("en-tete mKCP inconnu : " + te); }
+    String ch = (chiffrement == null) ? "" : chiffrement.trim();
+    if (!ch.startsWith("mlkem768x25519plus.")) { throw new IllegalArgumentException("cle de chiffrement VLESS manquante ou invalide"); }
+    String sd = (seed == null) ? "" : seed.trim();
+    StringBuilder m = new StringBuilder();
+    if (sd.length() > 0) { m.append("{\"type\":\"mkcp-legacy\",\"settings\":{\"header\":\"\",\"value\":").append(JSONObject.quote(sd)).append("}}"); }
+    if (!te.equals("none")) { if (m.length() > 0) { m.append(","); } m.append("{\"type\":\"mkcp-legacy\",\"settings\":{\"header\":").append(JSONObject.quote(te)).append(",\"value\":\"\"}}"); }
+    String fm = (m.length() == 0) ? "" : ",\"finalmask\":{\"udp\":[" + m.toString() + "]}";
     return "{\"log\":{\"loglevel\":\"warning\"},"
       + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
-      + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
-      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2}}},"
+      + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":" + JSONObject.quote(ch) + "}]}]},"
+      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2}" + fm + "}},"
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 

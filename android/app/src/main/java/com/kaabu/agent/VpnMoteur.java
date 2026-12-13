@@ -19,8 +19,8 @@ public class VpnMoteur {
     if (texte != null && texte.startsWith("kcp|")) {
       try {
         String[] k = texte.split("\\|", -1);
-        if (k.length < 5 || k[4].trim().isEmpty()) { xray = false; etat = "erreur:seed mKCP manquant"; return; }
-        String cfgK = XrayService.configKcp(k[1], k[2], k[3], k[4].trim(), k.length > 5 ? k[5] : "none");
+        if (k.length < 7 || k[6].trim().isEmpty()) { xray = false; etat = "erreur:cle de chiffrement VLESS manquante (formulaire serveur)"; return; }
+        String cfgK = XrayService.configKcp(k[1], k[2], k[3], k[4].trim(), k[5], k[6].trim());
         xray = true;
         appCtx.startService(new android.content.Intent(appCtx, XrayService.class).putExtra("config", cfgK));
       } catch (Throwable e) {

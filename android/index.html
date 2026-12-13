@@ -627,7 +627,7 @@ function vpnConnecter(){
   if(!cle){ toast('Aucun serveur configuré'); return; }
   var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
   var src=(s&&s.ip&&s.cle)?s:o;
-  if(xr&&xr.uuid&&src&&xr.type==='kcp'){ AppelNatif.vpnConnecter('kcp|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'none')); } else if(xr&&xr.uuid&&src){ AppelNatif.vpnConnecter('xray|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.sni||'')+'|'+(xr.chemin||'')+'|'+(xr.hote||'')+'|'+(xr.empreinte||'')); }
+  if(xr&&xr.uuid&&src&&xr.type==='kcp'){ AppelNatif.vpnConnecter('kcp|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'none')+'|'+(xr.chiffrement||'')); } else if(xr&&xr.uuid&&src){ AppelNatif.vpnConnecter('xray|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.sni||'')+'|'+(xr.chemin||'')+'|'+(xr.hote||'')+'|'+(xr.empreinte||'')); }
   else{ toast('Config invalide : UUID manquant'); return; }
   toast('Connexion…');
 }
@@ -772,8 +772,8 @@ function vpnOfficiel(){
         +'<button onclick="voGenererSeed()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
         +'<div style="'+hint+'">Le même seed doit être sur le serveur.</div>'
         +'<div style="'+lab+'"><i class="fa-solid fa-mask" style="width:16px;text-align:center"></i>En-tête mKCP</div>'
-        +'<select id="vo-entete" style="'+inp+'">'+['none','srtp','utp','wechat-video','dtls','wireguard'].map(function(v){ return '<option value="'+v+'"'+((x.entete||'none')===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>'
-        +'<div style="'+hint+'">Déguisement du trafic UDP. Identique sur le serveur (none = aucun).</div>'
+        +'<select id="vo-entete" style="'+inp+'">'+['none','dns','srtp','utp','wechat-video','dtls','wireguard'].map(function(v){ return '<option value="'+v+'"'+((x.entete||'none')===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>'
+        +'<div style="'+hint+'">Déguisement du trafic UDP. Identique sur le serveur (none = aucun).</div>'+'<div style="'+lab+'"><i class="fa-solid fa-lock" style="width:16px;text-align:center"></i>Chiffrement VLESS</div>'+'<input id="vo-chiffrement" placeholder="mlkem768x25519plus.native.0rtt..." value="'+vpnEsc(x.chiffrement||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+'">'+'<div style="'+hint+'">Obligatoire en mKCP : cle publique (ligne encryption de xray vlessenc).</div>'
       +'</div>'
       +'<div style="'+card+'">'
         +'<div style="'+tit+'"><i class="fa-solid fa-bolt"></i>OUTILS RAPIDES</div>'
@@ -800,7 +800,7 @@ function voTransport(t){
 }
 function voVal(id){ var e=$(id); return e?String(e.value||'').trim():''; }
 function voCollecter(){
-  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none')};
+  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none'), chiffrement:voVal('vo-chiffrement')};
 }
 function voGenererSeed(){
   var s='';
@@ -821,7 +821,7 @@ function voAppliquer(t){
   var c=d.cle; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(err){ c={}; } }
   function put(id,v){ var el=$(id); if(el&&v!==undefined&&v!==null){ el.value=v; } }
   put('vo-nom',d.nom); put('vo-ip',d.ip); put('vo-port',d.port);
-  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none');
+  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none'); put('vo-chiffrement',c.chiffrement);
   voTransport(c.type==='kcp'?'kcp':'ws');
   toast('Config collée : vérifie puis Enregistre');
 }
