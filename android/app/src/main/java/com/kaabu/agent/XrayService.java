@@ -276,7 +276,7 @@ public class XrayService extends VpnService {
                     if (lp != null && lp.getDnsServers() != null) {
                         for (java.net.InetAddress a : lp.getDnsServers()) {
                             String ip = a.getHostAddress();
-                            if (ip != null && !ip.contains(":") && !ip.startsWith("127.")) return ip;
+                            if (ip != null && !ip.contains(":") && !ip.startsWith("127.") && !ip.startsWith("10.")) return ip;
                         }
                     }
                 }
