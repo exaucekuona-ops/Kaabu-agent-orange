@@ -156,7 +156,14 @@ public class XrayService extends VpnService {
     String serveur = (ip == null) ? "" : ip.trim();
     java.util.List<String> cmd = new java.util.ArrayList<>();
     cmd.add(bin);
-    if (serveur.length() > 0) { cmd.add("-udp"); cmd.add(serveur + ":53"); } else { cmd.add("-doh"); cmd.add("https://1.1.1.1/dns-query"); }
+        String dnsAuto = getDnsAuto(ctx);
+        if (dnsAuto != null && dnsAuto.length() > 0) {
+            cmd.add("-udp"); cmd.add(dnsAuto + ":53");
+            jlog("dnstt DNS auto : " + dnsAuto);
+        } else {
+            cmd.add("-udp"); cmd.add("41.243.0.1:53");
+            jlog("dnstt DNS secours : 41.243.0.1");
+        }
     cmd.add("-pubkey-file"); cmd.add(pubFile.getAbsolutePath());
     cmd.add(domaine);
     cmd.add("127.0.0.1:" + DNSTT_PORT);
@@ -258,4 +265,23 @@ public class XrayService extends VpnService {
 
   @Override
   public void onDestroy() { nettoyer(); arreterReseau(); etat = "deconnecte"; super.onDestroy(); }
+
+    private static String getDnsAuto(Context ctx) {
+        try {
+            ConnectivityManager c = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (c != null) {
+                Network n = c.getActiveNetwork();
+                if (n != null) {
+                    android.net.LinkProperties lp = c.getLinkProperties(n);
+                    if (lp != null && lp.getDnsServers() != null) {
+                        for (java.net.InetAddress a : lp.getDnsServers()) {
+                            String ip = a.getHostAddress();
+                            if (ip != null && !ip.contains(":") && !ip.startsWith("127.")) return ip;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
 }
