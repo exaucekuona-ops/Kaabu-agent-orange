@@ -631,6 +631,31 @@ function vpnConnecter(){
   else{ toast('Config invalide : UUID manquant'); return; }
   toast('Connexion…');
 }
+function vpnADnstt(){
+  var s=vpnLire();
+  var o=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })();
+  var cle=(s&&s.ip&&s.cle)?s.cle:((o&&o.cle)?o.cle:'');
+  if(!cle){ return false; }
+  var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
+  return !!(xr&&xr.dnstt_domaine&&xr.dnstt_clepublique);
+}
+function vpnConnecterSecours(){
+  if(typeof AppelNatif==='undefined'||!AppelNatif.vpnConnecter){ toast('Disponible dans la nouvelle version de l app'); return; }
+  var etat=''; try{ etat=String(AppelNatif.vpnEtat()); }catch(e){}
+  if(etat==='connecte'||etat==='connexion'){ AppelNatif.vpnDeconnecter(); toast('VPN déconnecté'); return; }
+  if((parseInt(localStorage.getItem('kc_vpn_temps')||'0',10)||0)<=0){ toast('Temps épuisé : appuie sur Ajouter Durée'); return; }
+  var s=vpnLire();
+  var o=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })();
+  var cle=(s&&s.ip&&s.cle)?s.cle:((o&&o.cle)?o.cle:'');
+  if(!cle){ toast('Aucun serveur configuré'); return; }
+  var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
+  var src=(s&&s.ip&&s.cle)?s:o;
+  if(!xr||!xr.uuid||!src){ toast('Config invalide : UUID manquant'); return; }
+  if(!xr.dnstt_domaine||!xr.dnstt_clepublique){ toast('Secours DNS non configuré sur ce serveur'); return; }
+  if(!xr.chiffrement){ toast('Chiffrement VLESS manquant (requis pour le secours DNS)'); return; }
+  AppelNatif.vpnConnecter('dnstt|'+src.ip+'|'+(src.port||'')+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'')+'|'+xr.chiffrement+'|'+xr.dnstt_domaine+'|'+xr.dnstt_clepublique);
+  toast('Connexion de secours (DNS)… ça peut prendre jusqu’à une minute');
+}
 async function vpnAjouter(){
   var A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
   if (!A) { toast('Pub indisponible sur ce téléphone'); return; }
@@ -758,6 +783,12 @@ function vpnOfficiel(){
         +'<button onclick="voGenererUuid()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
         +'<div style="'+hint+'">Le même UUID doit être sur le serveur.</div>'
       +'</div>'
+      +'<div style="'+card+'">'
+        +'<div style="'+tit+'"><i class="fa-solid fa-dharmachakra"></i>SECOURS DNS (optionnel)</div>'
+        +'<div style="'+hint+'">Chemin de secours quand le port habituel est bloqué. Passe par le DNS (port 53), plus lent. Laisse vide si non utilisé.</div>'
+        +champ('vo-dnstt-domaine','fa-globe','Domaine délégué','ex : ns.telecomrdc.site',x.dnstt_domaine,'Le nom NS délégué vers ton serveur (voir chez ton registrar).')
+        +champ('vo-dnstt-clepublique','fa-key','Clé publique dnstt','64 caractéres hexa',x.dnstt_clepublique,'Donnée par dnstt-server -gen-key sur le serveur.')
+      +'</div>'
       +'<div id="vo-bloc-ws" style="'+card+(x.type==='kcp'?';display:none':'')+'">'
         +'<div style="'+tit+'"><i class="fa-solid fa-lock"></i>WEBSOCKET + TLS</div>'
         +champ('vo-sni','fa-shield','SNI','mon-domaine.com',x.sni,'Nom de domaine du certificat TLS.')
@@ -800,7 +831,7 @@ function voTransport(t){
 }
 function voVal(id){ var e=$(id); return e?String(e.value||'').trim():''; }
 function voCollecter(){
-  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none'), chiffrement:voVal('vo-chiffrement')};
+  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none'), chiffrement:voVal('vo-chiffrement'), dnstt_domaine:voVal('vo-dnstt-domaine'), dnstt_clepublique:voVal('vo-dnstt-clepublique')};
 }
 function voGenererSeed(){
   var s='';
@@ -821,7 +852,7 @@ function voAppliquer(t){
   var c=d.cle; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(err){ c={}; } }
   function put(id,v){ var el=$(id); if(el&&v!==undefined&&v!==null){ el.value=v; } }
   put('vo-nom',d.nom); put('vo-ip',d.ip); put('vo-port',d.port);
-  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none'); put('vo-chiffrement',c.chiffrement);
+  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none'); put('vo-chiffrement',c.chiffrement); put('vo-dnstt-domaine',c.dnstt_domaine); put('vo-dnstt-clepublique',c.dnstt_clepublique);
   voTransport(c.type==='kcp'?'kcp':'ws');
   toast('Config collée : vérifie puis Enregistre');
 }
@@ -893,7 +924,8 @@ function rendreServices(){
     +carte('fa-server',vpnEsc(s.nom||'Mon serveur'),s.ip?'Serveur personnalisé · port '+vpnEsc(s.port):'Aucun serveur',perso,true)
     +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:6px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.5rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
     +'<div style="text-align:center;margin:18px 0 8px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:140px;height:140px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3.2rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div>'
-    +'<div style="color:#8696a0;font-size:.85rem;margin-top:14px">Touche le bouton pour te connecter ou te déconnecter</div></div>'
+    +'<div style="color:#8696a0;font-size:.85rem;margin-top:14px">Touche le bouton pour te connecter ou te déconnecter</div>'
+    +(vpnADnstt()?'<div onclick="vpnConnecterSecours()" style="display:inline-block;margin-top:14px;padding:10px 16px;border-radius:12px;border:1px solid #60a5fa;color:#93c5fd;font-weight:700;font-size:.85rem;cursor:pointer"><i class="fa-solid fa-satellite-dish"></i> Ça ne marche pas ? Essayer le secours DNS</div>':'')+'</div>'
     +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;border-radius:20px;background:#111b21;border:1px solid #1f2c34;margin-bottom:12px">'
     +'<i class="fa-solid fa-stopwatch" style="font-size:2rem;color:#60a5fa"></i>'
     +'<div style="flex:1"><div style="color:#8fb0ff;font-weight:700;font-size:.85rem">Temps restant</div><div id="vpn-reste" style="color:#e9edef;font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'

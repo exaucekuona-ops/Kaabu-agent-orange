@@ -37,6 +37,10 @@ public class XrayService extends VpnService {
   private Network dernierReseau = null;
   private String cfgSave = null;
 
+  // --- tunnel DNS de secours (dnstt), utilise quand le port 443 est bloque ---
+  private static volatile Process dnsttProc = null;
+  private static final int DNSTT_PORT = 18530;
+
   private void surveillerReseau() {
     if (Build.VERSION.SDK_INT < 24) { return; }
     try {
@@ -120,6 +124,55 @@ public class XrayService extends VpnService {
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
+  public static String configDnstt(Context ctx, String ip, String domaine, String clePublique, String uuid, String chiffrement) {
+    String dm = (domaine == null) ? "" : domaine.trim();
+    if (dm.length() == 0) { throw new IllegalArgumentException("domaine dnstt manquant (formulaire serveur)"); }
+    String cp = (clePublique == null) ? "" : clePublique.trim().toLowerCase();
+    if (!cp.matches("[0-9a-f]{64}")) { throw new IllegalArgumentException("cle publique dnstt invalide (64 caracteres hexa attendus)"); }
+    String ch = (chiffrement == null) ? "" : chiffrement.trim();
+    if (!ch.startsWith("mlkem768x25519plus.")) { throw new IllegalArgumentException("cle de chiffrement VLESS manquante ou invalide"); }
+    try {
+      demarrerDnstt(ctx, ip, dm, cp);
+    } catch (Throwable e) {
+      throw new RuntimeException("dnstt-client : " + String.valueOf(e.getMessage()));
+    }
+    return "{\"log\":{\"loglevel\":\"warning\"},"
+      + "\"dns\":{\"servers\":[\"1.1.1.1\",\"8.8.8.8\"]},"
+      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
+      + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":\"127.0.0.1\""
+      + ",\"port\":" + DNSTT_PORT + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":" + JSONObject.quote(ch) + "}]}]},"
+      + "\"streamSettings\":{\"network\":\"tcp\"}},"
+      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
+  }
+
+  private static void demarrerDnstt(Context ctx, String ip, String domaine, String clePublique) throws Exception {
+    arreterDnstt();
+    java.io.File pubFile = new java.io.File(ctx.getFilesDir(), "dnstt-pub.txt");
+    java.io.FileWriter fw = new java.io.FileWriter(pubFile);
+    fw.write(clePublique);
+    fw.close();
+    String bin = ctx.getApplicationInfo().nativeLibraryDir + "/libdnstt.so";
+    if (!new java.io.File(bin).exists()) { throw new Exception("libdnstt.so introuvable (apk pas a jour ?)"); }
+    String serveur = (ip == null) ? "" : ip.trim();
+    java.util.List<String> cmd = new java.util.ArrayList<>();
+    cmd.add(bin);
+    if (serveur.length() > 0) { cmd.add("-udp"); cmd.add(serveur + ":53"); } else { cmd.add("-doh"); cmd.add("https://1.1.1.1/dns-query"); }
+    cmd.add("-pubkey-file"); cmd.add(pubFile.getAbsolutePath());
+    cmd.add(domaine);
+    cmd.add("127.0.0.1:" + DNSTT_PORT);
+    ProcessBuilder pb = new ProcessBuilder(cmd);
+    pb.redirectErrorStream(true);
+    pb.directory(ctx.getFilesDir());
+    dnsttProc = pb.start();
+    jlog("dnstt-client demarre (tunnel DNS de secours)");
+    Thread.sleep(1200);
+  }
+
+  private static void arreterDnstt() {
+    try { if (dnsttProc != null) { dnsttProc.destroy(); } } catch (Throwable e) { }
+    dnsttProc = null;
+  }
+
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
     if (intent != null && "STOP".equals(intent.getAction())) { arreter(); return START_NOT_STICKY; }
@@ -193,6 +246,7 @@ public class XrayService extends VpnService {
   private void nettoyer() {
     try { if (ctrl != null) { ctrl.stopLoop(); } } catch (Throwable e) { }
     try { if (tun != null) { tun.close(); } } catch (Throwable e) { }
+    arreterDnstt();
     ctrl = null; tun = null; debut = 0;
   }
 

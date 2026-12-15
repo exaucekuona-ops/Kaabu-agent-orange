@@ -1,0 +1,160 @@
+=== GROUPE ===
+297:    <span style="display:flex;align-items:center;gap:12px"><i class="fa-solid fa-arrow-left" style="cursor:pointer" onclick="retourAccueil()"></i><img id="logo-app" o
+377:<div id="infosgroupe" class="admin hidden">
+379:    <strong>Infos du groupe</strong>
+380:    <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="$('infosgroupe').classList.add('hidden')"></i>
+382:  <div id="infosgroupe-corps"></div>
+384:<div id="nvgroupe" class="admin hidden">
+386:    <strong>Nouveau groupe</strong>
+387:    <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="$('nvgroupe').classList.add('hidden')"></i>
+389:  <div style="padding:12px 16px"><input id="nvg-nom" maxlength="40" placeholder="Nom du groupe" style="width:100%;box-sizing:border-box;padding:12px;border-radius:8px
+391:  <div style="padding:12px 16px"><button id="nvg-btn" onclick="creerNouveauGroupe()" style="display:block;width:100%;padding:14px;border:0;border-radius:8px;backgroun
+1099:    const { data } = await (window.grpActif ? sb.from('messages').select('*').eq('groupe_id', window.grpActif) : sb.from('messages').select('*').is('groupe_id', null
+1110:    canal = sb.channel('chat-general')
+1111:      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => { if ((p.new.groupe_id || null) === (window.grpActif || null)) recu(p.ne
+1113:      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, p => { if ((p.new.groupe_id || null) === (window.grpActif || null)) majMessag
+1123:      await essayer(() => sb.from('messages').insert({ auteur: moi.id, type, contenu: chemin, groupe_id: window.grpActif || null }), 3, 20000, 'enregistrement du mes
+1293:    if (id === '__groupe__') ({ error } = await kcInsTransf('messages', { auteur: moi.id, type: window.kcTransfType || 'texte', contenu: transfTexte, groupe_id: null
+1305:    const av = id === '__groupe__' ? '<div style="width:44px;height:44px;border-radius:50%;background:#1f2c34;display:flex;align-items:center;justify-content:center;
+1336:    let h1 = ok('Groupe général') ? transfLigne('__groupe__', 'Groupe général') : '';
+1352:    $('transf-n').textContent = ids.map(id => id === '__groupe__' ? 'Groupe général' : transfNom(id)).join(', ');
+1845:    const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: t, reponse_a: repId(), groupe_id: window.grpActif || null });
+3779:      await essayer(function(){ return sb.from('messages').insert({ auteur: moi.id, type: 'fichier', contenu: chemin, groupe_id: window.grpActif || null }); }, 3, 20
+3922:    /*DEBUT-OUVRIR-GROUPE*/
+3953:  /*FIN-OUVRIR-GROUPE*/
+4017:function editerInfosGroupe(){
+4019:  const c = $('infosgroupe-corps');
+4020:  const ancien = $('edit-groupe');
+4024:  d.id = 'edit-groupe';
+4026:  d.innerHTML = '<label style="color:#8696a0;font-size:.85rem">Nom du groupe</label>' +
+4030:    '<label style="display:inline-block;background:#2a3942;color:#e9edef;border-radius:20px;padding:10px 20px;margin:0 8px 8px 0;cursor:pointer">📷 Changer la photo d
+4032:  $('eg-nom').value = g.nom || 'Groupe général';
+4035:function carreGroupe(f, t){
+4049:async function changerPhotoGroupe(input){
+4054:    const chemin = moi.id + '/groupe-' + Date.now() + '.jpg';
+4055:    const up = await sb.storage.from('avatars').upload(chemin, await carreGroupe(f, 800), { contentType: 'image/jpeg' });
+4057:    const r = await sb.rpc('modifier_groupe_general', { p_nom: null, p_description: null, p_photo: chemin });
+4059:    ouvrirInfosGroupe();
+4063:async function enregistrerInfosGroupe(){
+4067:  const r = await sb.rpc('modifier_groupe_general', { p_nom: nom, p_description: desc, p_photo: null });
+4069:  ouvrirInfosGroupe();
+4075:function urlPhotoGroupe(p){
+4079:function grpPhoto(){ return urlPhotoGroupe(grpCache().photo_url); }
+4080:function appliquerEnteteGroupe(g){
+4082:  if (t) t.textContent = (g && g.nom) || 'Groupe général';
+4083:  const u = urlPhotoGroupe(g && g.photo_url) || (lg && lg.src) || '';
+4086:async function chargerEnteteGroupe(){
+4088:  appliquerEnteteGroupe(ancien);
+4090:    const r = await sb.from('groupe_general').select('nom,photo_url').limit(1);
+4094:    appliquerEnteteGroupe(g);
+4103:function menuMembreGroupe(id){
+4105:  const ancien = $('menu-membre-groupe');
+4108:  d.id = 'menu-membre-groupe';
+4114:    '<button style="' + st + '" onclick="document.getElementById(\'menu-membre-groupe\').remove();$(\'infosgroupe\').classList.add(\'hidden\');ouvrirContact(\'' + id
+4115:    '<button style="' + st + ';color:#f15c6d" onclick="retirerMembreGroupe(\'' + id + '\')">Retirer du groupe</button>' +
+4119:async function retirerMembreGroupe(id){
+4121:  const m = $('menu-membre-groupe'); if (m) m.remove();
+4122:  if (!confirm('Retirer ' + (p.nom || 'ce membre') + ' du groupe ?')) return;
+4123:  const r = await sb.rpc('retirer_du_groupe_general', { p_user: id });
+4125:  await messageSystemeGroupe((p.nom || 'Un membre') + ' a été retiré du groupe par ' + (telDe(moi.id).nom || 'un admin'));
+4126:  ouvrirInfosGroupe();
+4128:async function remettreMembreGroupe(id){
+4130:  if (!confirm('Remettre ' + (p.nom || 'ce membre') + ' dans le groupe ?')) return;
+4131:  const r = await sb.rpc('reajouter_au_groupe_general', { p_user: id });
+4133:  await messageSystemeGroupe((p.nom || 'Un membre') + ' a été remis dans le groupe');
+4134:  ouvrirInfosGroupe();
+4136:async function messageSystemeGroupe(texte){
+4139:async function verifierRetraitGroupe(){
+4142:    const r = await sb.from('groupe_general_retires').select('user_id').eq('user_id', moi.id);
+4153:      b.textContent = 'Vous ne pouvez plus envoyer de messages dans ce groupe : un administrateur vous a retiré du groupe.';
+4161:async function ouvrirInfosGroupe(){
+4162:  const o = $('infosgroupe'), c = $('infosgroupe-corps');
+4168:  try { const r = await sb.from('groupe_general').select('nom,description,photo_url').limit(1); if (r.data && r.data[0]) g = r.data[0]; } catch (e) {}
+4170:    const r1 = await sb.from('groupe_general_admins').select('user_id'); (r1.data || []).forEach(x => adm.add(x.user_id));
+4175:  appliquerEnteteGroupe(g);
+4180:  try { const rr = await sb.from('groupe_general_retires').select('user_id'); (rr.data || []).forEach(x => ret.add(x.user_id)); } catch (e) {}
+4182:  const retiresHtml = (estAdm && ret.size) ? '<div style="padding:16px 16px 8px;color:#8696a0;font-weight:600">Retirés du groupe (' + ret.size + ')</div>' + Object.v
+4184:  const badge = '<span style="font-size:.7rem;color:#00a884;border:1px solid #00a884;border-radius:6px;padding:1px 6px">Admin du groupe</span>';
+4186:    `<div class="ligne" style="cursor:pointer" onclick="${estAdm && p.id !== moi.id ? `menuMembreGroupe('${p.id}')` : `$('infosgroupe').classList.add('hidden');ouvri
+4192:    `<h2 style="margin:12px 0 4px">${esc(g.nom || 'Groupe général')}</h2>` +
+4193:    `<div style="color:#8696a0">Groupe · ${l.length} membres</div>` +
+4194:    `<p style="color:#8696a0;margin-top:12px;white-space:pre-wrap;text-align:left;word-break:break-word">${esc(g.description || 'Aucune description')}</p>` + (adm.ha
+=== TABLES SUPABASE ===
+      1 .from("config")
+      3 .from("prives_masques")
+      1 .from("profiles")
+      9 .from('appels')
+      6 .from('avatars')
+     15 .from('chat')
+      5 .from('config')
+      2 .from('groupe_general')
+      2 .from('groupe_general_admins')
+      2 .from('groupe_general_retires')
+      2 .from('groupes')
+      1 .from('membres_groupe')
+     10 .from('messages')
+      2 .from('messages_masques')
+      7 .from('prives')
+      2 .from('prives_masques')
+      9 .from('profiles')
+      2 .from('vpn_config')
+      2 .from(S)
+      1 .from(det.descriptor, x => Math.round(x * 1e5)
+      1 .from(nom || '?')
+      2 .from(table)
+=== ROLES ===
+90:  .admin { position: fixed; inset: 0; background: #0b141a; z-index: 10; overflow-y: auto; }
+323:<div id="profil" class="admin hidden">
+337:<div id="transf" class="admin hidden">
+344:<div id="menu" class="admin hidden" style="display:flex;align-items:flex-end;background:rgba(0,0,0,.6)" onclick="fermerMenu()">
+354:<div id="visio" class="admin hidden" style="display:flex;align-items:center;justify-content:center" onclick="this.classList.add('hidden')">
+358:<div id="admin" class="admin hidden">
+361:    <i class="fa-solid fa-xmark" style="cursor:pointer" onclick="fermerAdmin()"></i>
+367:<div id="menuplus" class="admin hidden" style="background:transparent;z-index:30" onclick="fermerMenuPlus()">
+371:    <div id="mi-admin" class="mi hidden" onclick="fermerMenuPlus();ouvrirAdmin()"><i class="fa-solid fa-user-shield"></i>Comptes</div>
+377:<div id="infosgroupe" class="admin hidden">
+384:<div id="nvgroupe" class="admin hidden">
+393:<div id="membres" class="admin hidden">
+401:<div id="contact" class="admin hidden" style="display:flex;align-items:flex-end;background:rgba(0,0,0,.6)" onclick="fermerContact()">
+424:  // À REMPLACER par les valeurs de Supabase (Project Settings > API). Jamais la clé service_role.
+646:    if(r.error){ toast('Refusé : réservé aux admins suprêmes'); return false; }
+681:        +'<div style="font-size:.78rem;color:#8fa6dd">Réservé à l’administrateur suprême</div></div></div>'
+744:    +['vpnMettreAJour|Mettre à jour la liste','vpnImporter|Importer un serveur','vpnExporter|Transférer mon serveur','vpnEffacerPerso|Effacer mon serveur','vpnEffacer
+810:      try { if (pc0) $('mi-admin').classList.toggle('hidden', !(pc0.is_admin || pc0.is_supreme)); } catch (e) {}
+813:    let { data: p, error: pErr } = await Promise.race([ sb.from('profiles').select('nom,statut,is_admin,is_supreme,phone').eq('id', session.user.id).single(), new Pro
+826:    if (p && p.statut !== 'banni' && !p.is_admin && !horsLigne && !(await visageEnregistre())) { finChargement();
+833:        ? "L'administrateur a banni ce compte."
+834:        : "Ton compte doit être validé par l'administrateur avant d'accéder au chat.";
+838:    $('mi-admin').classList.toggle('hidden', !(moi.is_admin || moi.is_supreme));
+866:  function fermerAdmin() { $('admin').classList.add('hidden'); }
+868:  async function ouvrirAdmin() {
+869:    $('admin').classList.remove('hidden');
+871:      .select('id,nom,statut,is_admin,created_at').order('created_at', { ascending: false });
+878:        if (p.is_admin && !moi.is_supreme) actions = '<small>Admin</small>';
+879:        else if (moi.is_supreme && p.statut === 'admis') actions += (p.is_admin ? `<button class="secondaire" onclick="changerAdmin('${p.id}',false)">Retirer admin</b
+885:const nbAdm = actifs.filter(p => p.is_admin).length;
+886:const vA = filtreCompte === 'bannis' ? [] : (filtreCompte === 'admins' ? actifs.filter(p => p.is_admin) : actifs);
+888:$('onglets').innerHTML = [['tous', 'Tous (' + data.length + ')'], ['admins', 'Admins (' + nbAdm + ')'], ['bannis', 'Bannis (' + bannis.length + ')']].map(o => `<butto
+892:  async function changerAdmin(id, valeur) {
+893:    if (!confirm(valeur ? 'Nommer ce compte administrateur ?' : "Retirer les droits d'administrateur ?")) return;
+894:    const { error } = await sb.from('profiles').update({ is_admin: valeur }).eq('id', id);
+896:    ouvrirAdmin();
+910:    ouvrirAdmin();
+1015:      : "Message supprimé par l'admin " + esc(m.supprime_par)) + '</em>';
+1265:    if (m.type !== 'texte' && !perso && !moi.is_admin) return;
+1269:    $('menu-suppr').classList.toggle('hidden', !(perso || moi.is_admin));
+1398:    if (!m || m.supprime || !(m.auteur === moi.id || moi.is_admin)) return;
+1941:  var pc = null, flux = null, appelId = null, canalA = null, minuteur = null, role = null;
+2022:    appelId = null; role = null;
+2064:        if (n.etat === 'decroche' && role === 'appelant' && !window.cxAt){
+2070:          var msg = role === 'appelant' ? (!window.cxAt ? 'Appel refusé' : 'Appel terminé') : (window.cxAt ? 'Appel terminé' : 'Appel manqué');
+2114:      role = 'appelant';
+2119:      if (role !== 'appelant'){ sb.from('appels').update({ etat: 'fini' }).eq('id', r.data.id).then(function(){}); return; }
+2184:      appelId = n.id; role = 'appele'; avId = n.de; nomAppel = nomDe(n.de);
+2207:        role = 'appele';
+2417:  var admin = (typeof moi !== 'undefined' && moi && moi.is_supreme);
+=== COPIES ===
+Files android/app/src/main/assets/public/index.html and docs/index.html differ
+=== SQL ===
+=== TAILLE ===
+6092 android/app/src/main/assets/public/index.html

@@ -16,6 +16,21 @@ public class VpnMoteur {
 
   public static void demarrer(final Context ctx, final String texte) {
     appCtx = ctx.getApplicationContext();
+    if (texte != null && texte.startsWith("dnstt|")) {
+      try {
+        String[] k = texte.split("\\|", -1);
+        // dnstt|ip|port|uuid|seed|entete|chiffrement|domaine|clepublique
+        if (k.length < 9 || k[7].trim().isEmpty() || k[8].trim().isEmpty()) { xray = false; etat = "erreur:config dnstt incomplete (domaine ou cle publique manquant)"; return; }
+        if (k[6].trim().isEmpty()) { xray = false; etat = "erreur:cle de chiffrement VLESS manquante (formulaire serveur)"; return; }
+        String cfgD = XrayService.configDnstt(appCtx, k[1], k[7].trim(), k[8].trim(), k[3], k[6].trim());
+        xray = true;
+        appCtx.startService(new android.content.Intent(appCtx, XrayService.class).putExtra("config", cfgD));
+      } catch (Throwable e) {
+        xray = false;
+        etat = "erreur:" + String.valueOf(e.getMessage());
+      }
+      return;
+    }
     if (texte != null && texte.startsWith("kcp|")) {
       try {
         String[] k = texte.split("\\|", -1);

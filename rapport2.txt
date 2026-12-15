@@ -1,0 +1,97 @@
+=== WEBDIR ===
+4:  "webDir": "docs"
+=== TAILLES ===
+  6484 docs/index.html
+  6092 android/app/src/main/assets/public/index.html
+ 12576 total
+=== verifierRetraitGroupe ===
+4515:async function verifierRetraitGroupe(){
+4516-  let retire = false;
+4517-  try {
+4518-    const r = await sb.from('groupe_general_retires').select('user_id').eq('user_id', moi.id);
+4519-    retire = !!(r.data && r.data.length);
+4520-  } catch (e) { return; }
+4521-  const s = $('saisie');
+4522-  let b = $('avis-retire');
+4523-  if (retire) {
+4524-    if (s) s.classList.add('hidden');
+4525-    if (!b && s && s.parentNode) {
+4526-      b = document.createElement('div');
+4527-      b.id = 'avis-retire';
+4528-      b.style.cssText = 'padding:16px;text-align:center;background:#202c33;color:#8696a0';
+4529-      b.textContent = 'Vous ne pouvez plus envoyer de messages dans ce groupe : un administrateur vous a retiré du groupe.';
+4530-      s.parentNode.insertBefore(b, s);
+4531-    }
+4532-  } else if (b) {
+4533-    b.remove();
+4534-    if (s) s.classList.remove('hidden');
+4535-  }
+4536-}
+4537-async function ouvrirInfosGroupe(){
+4538-  const o = $('infosgroupe'), c = $('infosgroupe-corps');
+4539-  if (!o || !c) return;
+4540-  c.innerHTML = '<p style="padding:16px;color:#8696a0">Chargement...</p>';
+=== appels ===
+4515:async function verifierRetraitGroupe(){
+5167:  verifierRetraitGroupe();
+=== zone de saisie ===
+371:    <textarea id="texte" rows="1" placeholder="Message" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" style="resize:none;font-family:inherit"></textarea>
+479:    <div class="pilule"><textarea id="prive-texte" rows="1" placeholder="Message privé" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea></div>
+3168:      '<textarea id="bn-texte" placeholder="Écris ici…" style="flex:1;margin:12px 16px 16px;padding:14px;font-size:16px;line-height:1.5;border-radius:12px;border:1px solid #202c33;background:#111b21;color:#e9edef;re
+4395:    '<textarea id="eg-desc" rows="8" maxlength="2000" style="' + st + '"></textarea>' +
+=== insertions messages ===
+1070:    const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '📢 ANNONCE\n' + t, groupe_id: null });
+1106:        await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '§SYS§ ' + nm + (statut === 'banni' ? ' a été banni' : ' a été admis') });
+1367:      await essayer(() => sb.from('messages').insert({ auteur: moi.id, type, contenu: chemin, groupe_id: window.grpActif || null }), 3, 20000, 'enregistrement du message');
+2314:    const { error } = await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: t, reponse_a: repId(), groupe_id: window.grpActif || null });
+4142:      await essayer(function(){ return sb.from('messages').insert({ auteur: moi.id, type: 'fichier', contenu: chemin, groupe_id: window.grpActif || null }); }, 3, 20000, 'enregistrement du message');
+4513:  try { await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '§SYS§ ' + texte }); } catch (e) {}
+=== suppression ===
+334:.kc-transf-lbl{font-size:.72rem;opacity:.7;font-style:italic;margin-bottom:2px}.kc-etoile{color:#ffd84d}.kc-supprime{opacity:.7;font-style:italic}#kc-haut #kc-b-rep{order:1}#kc-haut #kc-b-info{ord
+410:    <button id="menu-suppr" class="danger" style="width:100%;margin-top:8px" onclick="supprimerChoisi()">Supprimer</button>
+841:function supprimerCode(id,i){
+1026:      if (sup) h += b('🗑 Supprimer', `supprimerCompte('${p.id}')`, 'danger');
+1050:  async function supprimerCompte(id) {
+1052:    const nomC = await nomCompte(id); const { error } = await sb.rpc('supprimer_compte', { cible: id }); if (!error) journaliser('Compte supprimé', nomC, '');
+1213:    const soi = m.supprime_par === m.auteur_nom;
+1214:    return '<em style="color:#8696a0">🚫 ' + (soi ? 'Ce message a été supprimé'
+1215:      : "Message supprimé par l'admin " + esc(m.supprime_par)) + '</em>';
+1223:    if (m.supprime) el.innerHTML = tombe(m);
+1242:    const estMoi = m.auteur === moi.id, media = m.type !== 'texte' && !m.supprime;
+1243:    const corps = m.supprime ? tombe(m) : media ? '…' : texteMsg(m);
+1561:    if (!m || m.supprime) return;
+1567:    $('menu-suppr').classList.toggle('hidden', !(perso || moi.is_admin));
+1575:    if (!m || m.supprime) return;
+1625:      return x && x.epingle && !x.supprime && (x.groupe_id || null) === (window.grpActif || null);
+1664:    if (mien && texte && !m.supprime) it.push([function () { commencerEdition(); }, 'Modifier']);
+1666:      if (confirm('Supprimer ce message pour tous ?')) supprimer(String(m.id));
+1790:  function supprimerChoisi() { fermerMenu(); supprimer(choisi); }
+1809:    if (!m || m.supprime) return;
+1812:    if (confirm('Supprimer ce message pour tous ?')) supprimer(String(m.id));
+1814:  async function supprimer(id) {
+1816:    if (!m || m.supprime || !(m.auteur === moi.id || moi.is_admin || await kcEstAdminG())) return;
+1817:    const { data: chemin, error } = await sb.rpc('supprimer_message', { p_id: Number(id) });
+1820:    majMessage({ ...m, supprime: true, supprime_par: moi.nom, contenu: null });
+1846:    $('menu-suppr').classList.add('hidden');
+1893:  msgFlash('Message supprimé pour vous');
+1914:  t.innerHTML='<i class="kc-supprime">🚫 Ce message a été supprimé</i>';
+1921:  var r=await sb.rpc('supprimer_pour_tous',{ p_id:String(m.id) });
+1923:    if(r.data===false){ msgFlash('Impossible de supprimer ce message'); return; }
+1926:    msgFlash('Message supprimé pour tous');
+1934:  var mien=(m.de===moi.id), deja=!!m.supprime;
+1948:  var t=m.supprime?'Message supprimé':((m.type&&m.type!=='texte')?'['+m.type+']':String(m.contenu||''));
+2005:  var mien=(m.de===moi.id)&&(!m.type||m.type==='texte')&&!m.supprime&&(!m.created_at||Date.now()-new Date(m.created_at).getTime()<15*60*1000);
+2206:    try { r = (msgs[id] && !msgs[id].supprime && msgs[id].reactions) || {}; } catch (e) {}
+4920:  [['Voir la photo du contact', photoContactPrive], ['Rechercher dans la discussion', rechercherPrive], ['Supprimer la discussion', supprimerDiscussionPrive]].forEach(function(x){
+4964:async function supprimerDiscussionPrive(){
+5159:  if (m.supprime) return '🚫 Message supprimé';
+5194:    sb.from('messages').select('contenu,type,supprime,auteur,auteur_nom,created_at').is('groupe_id', null).order('created_at', { ascending: false }).limit(1),
+5257:async function supprimerSel(){
+=== SYSTEME ===
+4512:async function messageSystemeGroupe(texte){
+4513-  try { await sb.from('messages').insert({ auteur: moi.id, type: 'texte', contenu: '§SYS§ ' + texte }); } catch (e) {}
+4514-}
+4515-async function verifierRetraitGroupe(){
+4516-  let retire = false;
+4517-  try {
+4518-    const r = await sb.from('groupe_general_retires').select('user_id').eq('user_id', moi.id);
