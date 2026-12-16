@@ -94,7 +94,7 @@ public class XrayService extends VpnService {
     String h = sni.length() > 0 ? sni : ip;
     String p = chemin == null ? "" : chemin.trim(); if (p.length() == 0) { throw new IllegalArgumentException("Chemin WebSocket vide : remplis le champ Chemin du VPN (ex: /vpnjantit)"); } if (!p.startsWith("/")) { p = "/" + p; }
     return "{\"log\":{\"loglevel\":\"warning\"},"
-      + "\"dns\":{\"servers\":[\"1.1.1.1\",\"8.8.8.8\"]},"
+      + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
       + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
