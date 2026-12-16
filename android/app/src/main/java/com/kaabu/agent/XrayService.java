@@ -145,17 +145,12 @@ public class XrayService extends VpnService {
       + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
   }
 
-  private static void demarrerDnstt(Context ctx, String ip, String domaine, String clePublique) throws Exception {
-    arreterDnstt();
-    java.io.File pubFile = new java.io.File(ctx.getFilesDir(), "dnstt-pub.txt");
-    java.io.FileWriter fw = new java.io.FileWriter(pubFile);
-    fw.write(clePublique);
-    fw.close();
-    String bin = ctx.getApplicationInfo().nativeLibraryDir + "/libdnstt.so";
-    if (!new java.io.File(bin).exists()) { throw new Exception("libdnstt.so introuvable (apk pas a jour ?)"); }
-    String serveur = (ip == null) ? "" : ip.trim();
-    java.util.List<String> cmd = new java.util.ArrayList<>();
-    cmd.add(bin);
+    private static void demarrerDnstt(Context ctx, String ip, String domaine, String clePublique) throws Exception {
+        arreterDnstt();
+        String bin = ctx.getApplicationInfo().nativeLibraryDir + "/libdnstt.so";
+        if (!new java.io.File(bin).exists()) { throw new Exception("libdnstt.so introuvable (apk pas a jour ?)"); }
+        java.util.List<String> cmd = new java.util.ArrayList<>();
+        cmd.add(bin);
         String dnsAuto = getDnsAuto(ctx);
         if (dnsAuto != null && dnsAuto.length() > 0) {
             cmd.add("-udp"); cmd.add(dnsAuto + ":53");
@@ -164,16 +159,30 @@ public class XrayService extends VpnService {
             cmd.add("-udp"); cmd.add("41.243.0.1:53");
             jlog("dnstt DNS secours : 41.243.0.1");
         }
-    cmd.add("-pubkey-file"); cmd.add(pubFile.getAbsolutePath());
-    cmd.add(domaine);
-    cmd.add("127.0.0.1:" + DNSTT_PORT);
-    ProcessBuilder pb = new ProcessBuilder(cmd);
-    pb.redirectErrorStream(true);
-    pb.directory(ctx.getFilesDir());
-    dnsttProc = pb.start();
-    jlog("dnstt-client demarre (tunnel DNS de secours)");
-    Thread.sleep(1200);
-  }
+        cmd.add("-pubkey"); cmd.add(clePublique.trim());
+        cmd.add(domaine.trim());
+        cmd.add("127.0.0.1:" + DNSTT_PORT);
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+        pb.redirectErrorStream(true);
+        pb.directory(ctx.getFilesDir());
+        dnsttProc = pb.start();
+        jlog("dnstt-client demarre (attente session...)");
+        final boolean[] pret = {false};
+        final Process proc = dnsttProc;
+        new Thread(new Runnable() {
+            public void run() {
+                try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(proc.getInputStream()))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        jlog("dnstt: " + line);
+                        if (line.contains("begin session")) { pret[0] = true; }
+                    }
+                } catch (Throwable ignored) {}
+            }
+        }).start();
+        for (int i = 0; i < 30 && !pret[0]; i++) { Thread.sleep(200); }
+        if (pret[0]) { jlog("dnstt session etablie !"); }
+    }
 
   private static void arreterDnstt() {
     try { if (dnsttProc != null) { dnsttProc.destroy(); } } catch (Throwable e) { }
