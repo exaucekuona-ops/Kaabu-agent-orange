@@ -878,6 +878,34 @@ function vpnOfficielValider(){
     var f=$('vpn-off'); if(ok&&f){ f.remove(); }
   });
 }
+var vpnLogsBase='', vpnLogsDernier=null;
+function vpnLogsLire(){
+  try{ return String(AppelNatif.vpnJournal()||''); }catch(e){ return null; }
+}
+function vpnLogsAfficher(){
+  var z=document.getElementById('vpn-logs'); if(!z) return;
+  var t=vpnLogsLire();
+  if(t===null){
+    if(z.getAttribute('data-ok')!=='nul'){ z.textContent="Logs indisponibles : mets à jour l'app"; z.setAttribute('data-ok','nul'); }
+    return;
+  }
+  if(t===vpnLogsDernier && z.getAttribute('data-ok')==='1') return;
+  vpnLogsDernier=t;
+  var v=(vpnLogsBase && t.indexOf(vpnLogsBase)===0) ? t.slice(vpnLogsBase.length) : t;
+  var bas=(z.scrollHeight-z.scrollTop-z.clientHeight)<40;
+  var h='';
+  v.split('\n').slice(-200).forEach(function(l){
+    if(!l.trim()) return;
+    var c=/erreur|error|fail|echec|échec|refus|timeout/i.test(l)?'#f87171':'#9fb3c8';
+    h+='<div style="color:'+c+'">'+vpnEsc(l)+'</div>';
+  });
+  z.innerHTML=h||'<div style="color:#8696a0">Journal vide</div>';
+  z.setAttribute('data-ok','1');
+  if(bas) z.scrollTop=z.scrollHeight;
+}
+function vpnLogsEffacer(){ var t=vpnLogsLire(); vpnLogsBase=t||''; vpnLogsDernier=null; vpnLogsAfficher(); }
+function vpnLogsCopier(){ vpnCopierJournal(); }
+setInterval(vpnLogsAfficher,1500);
 function vpnCopierJournal(){
   var j='';
   try{ j=String(AppelNatif.vpnJournal()); }catch(e){ toast('Journal indisponible : mets a jour l app'); return; }
@@ -922,7 +950,7 @@ function rendreServices(){
     +'<div style="color:#8696a0;font-size:.75rem;font-weight:700;letter-spacing:1px;margin:4px 4px 8px">SERVEUR</div>'
     +carte('fa-earth-africa','Auto Server',a?vpnEsc(a.nom||'Serveur par défaut'):'Aucun serveur disponible',(!perso&&!!a),false)
     +carte('fa-server',vpnEsc(s.nom||'Mon serveur'),s.ip?'Serveur personnalisé · port '+vpnEsc(s.port):'Aucun serveur',perso,true)
-    +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:6px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.5rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>'
+    +((c.annonce&&c.annonce!=='Bienvenue sur ExauchVPN')?'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:6px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.5rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>':'')
     +'<div style="text-align:center;margin:18px 0 8px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:140px;height:140px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3.2rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div>'
     +'<div style="color:#8696a0;font-size:.85rem;margin-top:14px">Touche le bouton pour te connecter ou te déconnecter</div>'
     +(vpnADnstt()?'<div onclick="vpnConnecterSecours()" style="display:inline-block;margin-top:14px;padding:10px 16px;border-radius:12px;border:1px solid #60a5fa;color:#93c5fd;font-weight:700;font-size:.85rem;cursor:pointer"><i class="fa-solid fa-satellite-dish"></i> Ça ne marche pas ? Essayer le secours DNS</div>':'')+'</div>'
@@ -930,6 +958,7 @@ function rendreServices(){
     +'<i class="fa-solid fa-stopwatch" style="font-size:2rem;color:#60a5fa"></i>'
     +'<div style="flex:1"><div style="color:#8fb0ff;font-weight:700;font-size:.85rem">Temps restant</div><div id="vpn-reste" style="color:#e9edef;font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'
     +'<div onclick="vpnAjouter()" style="padding:12px 14px;border-radius:14px;background:#e11d1d;color:#fff;font-weight:700;cursor:pointer"><i class="fa-solid fa-plus"></i> Ajouter Durée</div></div>'
+    +'<div style="margin-bottom:12px;border-radius:18px;background:#0b141a;border:1px solid #1f2c34;overflow:hidden"><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1f2c34;color:#8fb0ff;font-weight:700;font-size:.85rem"><i class="fa-solid fa-terminal"></i><span style="flex:1">Logs</span><span onclick="vpnLogsCopier()" style="color:#60a5fa;cursor:pointer">Copier</span><span onclick="vpnLogsEffacer()" style="color:#f87171;cursor:pointer">Effacer</span></div><div id="vpn-logs" style="height:150px;overflow-y:auto;padding:10px 14px;font-family:monospace;font-size:.72rem;line-height:1.5;color:#9fb3c8;word-break:break-all">En attente des logs...</div></div>'
     +'<div style="height:130px"></div>'
     +'<div id="vpn-menu" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.5)" onclick="vpnMenu()"><div style="position:absolute;top:100px;right:14px;width:250px;background:#14202b;border:1px solid #1f2c34;border-radius:14px;padding:6px 0;box-shadow:0 6px 24px rgba(0,0,0,.4)">'+menu+'</div></div>'
     +'<div id="vpn-fiche" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.7);align-items:flex-end">'

@@ -279,16 +279,26 @@ public class XrayService extends VpnService {
         try {
             ConnectivityManager c = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
             if (c != null) {
-                Network n = c.getActiveNetwork();
-                if (n != null) {
-                    android.net.LinkProperties lp = c.getLinkProperties(n);
-                    if (lp != null && lp.getDnsServers() != null) {
-                        for (java.net.InetAddress a : lp.getDnsServers()) {
-                            String ip = a.getHostAddress();
-                            if (ip != null && !ip.contains(":") && !ip.startsWith("127.") && !ip.startsWith("10.")) return ip;
+                Network[] nets = c.getAllNetworks();
+                String fallbackIp = null;
+                if (nets != null) {
+                    for (Network n : nets) {
+                        android.net.NetworkCapabilities nc = c.getNetworkCapabilities(n);
+                        if (nc == null || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN)) continue;
+                        if (!nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue;
+                        android.net.LinkProperties lp = c.getLinkProperties(n);
+                        if (lp != null && lp.getDnsServers() != null) {
+                            for (java.net.InetAddress a : lp.getDnsServers()) {
+                                String ip = a.getHostAddress();
+                                if (ip != null && !ip.contains(":") && !ip.startsWith("127.") && !ip.equals("172.19.0.1")) {
+                                    if (nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)) return ip;
+                                    if (fallbackIp == null) fallbackIp = ip;
+                                }
+                            }
                         }
                     }
                 }
+                if (fallbackIp != null) return fallbackIp;
             }
         } catch (Throwable ignored) {}
         return null;
