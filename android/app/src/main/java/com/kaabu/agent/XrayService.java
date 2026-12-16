@@ -39,6 +39,9 @@ public class XrayService extends VpnService {
 
   // --- tunnel DNS de secours (dnstt), utilise quand le port 443 est bloque ---
   private static volatile Process dnsttProc = null;
+    private static String dnsttIp = "";
+    private static String dnsttDomaine = null;
+    private static String dnsttCle = "";
   private static final int DNSTT_PORT = 18530;
 
   private void surveillerReseau() {
@@ -104,6 +107,7 @@ public class XrayService extends VpnService {
   }
 
   public static String configKcp(String ip, String port, String uuid, String seed, String entete, String chiffrement) {
+        dnsttDomaine = null;
     String te = (entete == null) ? "none" : entete.trim();
     if (te.length() == 0) { te = "none"; }
     if (te.equals("wechat-video")) { te = "wechat"; }
@@ -131,11 +135,9 @@ public class XrayService extends VpnService {
     if (!cp.matches("[0-9a-f]{64}")) { throw new IllegalArgumentException("cle publique dnstt invalide (64 caracteres hexa attendus)"); }
     String ch = (chiffrement == null) ? "" : chiffrement.trim();
     if (!ch.startsWith("mlkem768x25519plus.")) { throw new IllegalArgumentException("cle de chiffrement VLESS manquante ou invalide"); }
-    try {
-      demarrerDnstt(ctx, ip, dm, cp);
-    } catch (Throwable e) {
-      throw new RuntimeException("dnstt-client : " + String.valueOf(e.getMessage()));
-    }
+    dnsttIp = ip;
+        dnsttDomaine = dm;
+        dnsttCle = cp;
     return "{\"log\":{\"loglevel\":\"warning\"},"
       + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
       + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
@@ -207,9 +209,12 @@ public class XrayService extends VpnService {
       Builder b = new Builder();
       b.setSession("ExauchVPN").addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0)
        .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8").setMtu(1200);
-      try { b.addDisallowedApplication(getPackageName()); } catch (Throwable e) { }
+      try { b.addDisallowedApplication(getPackageName()); jlog("addDisallowedApplication OK pour " + getPackageName()); } catch (Throwable e) { jlog("addDisallowedApplication ECHEC: " + e); }
       tun = b.establish();
       if (tun == null) { throw new Exception("TUN refuse"); }
+            if (dnsttDomaine != null) {
+                demarrerDnstt(this, dnsttIp, dnsttDomaine, dnsttCle);
+            }
       Libv2ray.initCoreEnv(getFilesDir().getAbsolutePath(), "");
       ctrl = Libv2ray.newCoreController(new CoreCallbackHandler() {
         public long onEmitStatus(long a, String s) { return 0; }
