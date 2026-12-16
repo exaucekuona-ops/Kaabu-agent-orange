@@ -95,12 +95,12 @@ public class XrayService extends VpnService {
     String p = chemin == null ? "" : chemin.trim(); if (p.length() == 0) { throw new IllegalArgumentException("Chemin WebSocket vide : remplis le champ Chemin du VPN (ex: /vpnjantit)"); } if (!p.startsWith("/")) { p = "/" + p; }
     return "{\"log\":{\"loglevel\":\"warning\"},"
       + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
-      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
+      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
       + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
       + "\"streamSettings\":{\"network\":\"ws\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":" + JSONObject.quote(h) + ",\"pinnedPeerCertSha256\":\"" + pin + "\"},"
       + "\"wsSettings\":{\"path\":" + JSONObject.quote(p) + ",\"headers\":{\"Host\":" + JSONObject.quote(hote != null && hote.trim().length() > 0 ? hote.trim() : h) + "}}}},"
-      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
+      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"},{\"tag\":\"dns-out\",\"protocol\":\"dns\"}],\"routing\":{\"domainStrategy\":\"IPIfNonMatch\",\"rules\":[{\"type\":\"field\",\"inboundTag\":[\"tun\"],\"port\":53,\"outboundTag\":\"dns-out\"}]}}";
   }
 
   public static String configKcp(String ip, String port, String uuid, String seed, String entete, String chiffrement) {
@@ -117,11 +117,11 @@ public class XrayService extends VpnService {
     String fm = (m.length() == 0) ? "" : ",\"finalmask\":{\"udp\":[" + m.toString() + "]}";
     return "{\"log\":{\"loglevel\":\"warning\"},"
       + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
-      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
+      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
       + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":" + JSONObject.quote(ch) + "}]}]},"
       + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2}" + fm + "}},"
-      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
+      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"},{\"tag\":\"dns-out\",\"protocol\":\"dns\"}],\"routing\":{\"domainStrategy\":\"IPIfNonMatch\",\"rules\":[{\"type\":\"field\",\"inboundTag\":[\"tun\"],\"port\":53,\"outboundTag\":\"dns-out\"}]}}";
   }
 
   public static String configDnstt(Context ctx, String ip, String domaine, String clePublique, String uuid, String chiffrement) {
@@ -137,12 +137,12 @@ public class XrayService extends VpnService {
       throw new RuntimeException("dnstt-client : " + String.valueOf(e.getMessage()));
     }
     return "{\"log\":{\"loglevel\":\"warning\"},"
-      + "\"dns\":{\"servers\":[\"1.1.1.1\",\"8.8.8.8\"]},"
-      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1500}}],"
+      + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
+      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
       + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":\"127.0.0.1\""
       + ",\"port\":" + DNSTT_PORT + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":" + JSONObject.quote(ch) + "}]}]},"
       + "\"streamSettings\":{\"network\":\"tcp\"}},"
-      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"}]}";
+      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"},{\"tag\":\"dns-out\",\"protocol\":\"dns\"}],\"routing\":{\"domainStrategy\":\"IPIfNonMatch\",\"rules\":[{\"type\":\"field\",\"inboundTag\":[\"tun\"],\"port\":53,\"outboundTag\":\"dns-out\"}]}}";
   }
 
     private static void demarrerDnstt(Context ctx, String ip, String domaine, String clePublique) throws Exception {
@@ -206,7 +206,7 @@ public class XrayService extends VpnService {
       String cfg = cfgIn;
       Builder b = new Builder();
       b.setSession("ExauchVPN").addAddress("172.19.0.1", 30).addRoute("0.0.0.0", 0)
-       .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8").setMtu(1500);
+       .addDnsServer("1.1.1.1").addDnsServer("8.8.8.8").setMtu(1200);
       try { b.addDisallowedApplication(getPackageName()); } catch (Throwable e) { }
       tun = b.establish();
       if (tun == null) { throw new Exception("TUN refuse"); }
