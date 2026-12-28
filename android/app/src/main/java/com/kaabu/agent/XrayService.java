@@ -39,6 +39,7 @@ public class XrayService extends VpnService {
 
   // --- tunnel DNS de secours (dnstt), utilise quand le port 443 est bloque ---
   private static volatile Process dnsttProc = null;
+  private static volatile boolean sessionDnstt = false;
     private static String dnsttIp = "";
     private static String dnsttDomaine = null;
     private static String dnsttCle = "";
@@ -84,48 +85,6 @@ public class XrayService extends VpnService {
       if (tx < 0 || rx < 0) { return "0,0"; }
       return Math.max(0, tx - baseTx) + "," + Math.max(0, rx - baseRx);
     } catch (Throwable e) { return "0,0"; }
-  }
-
-  public static String config(String ip, String port, String uuid, String sni, String chemin) {
-    return config(ip, port, uuid, sni, chemin, "", "");
-  }
-
-  public static String config(String ip, String port, String uuid, String sni, String chemin, String hote, String empreinte) {
-    String pin = empreinte == null ? "" : empreinte.replaceAll("[^0-9a-fA-F]", "").toLowerCase();
-    if (pin.length() == 0) { pin = "c71509e8a9f5009b79463792558c440eaf708a988a749a7a6620fae88c982143"; }
-    if (pin.length() != 64) { throw new IllegalArgumentException("empreinte invalide (64 caracteres hexa)"); }
-    String h = sni.length() > 0 ? sni : ip;
-    String p = chemin == null ? "" : chemin.trim(); if (p.length() == 0) { throw new IllegalArgumentException("Chemin WebSocket vide : remplis le champ Chemin du VPN (ex: /vpnjantit)"); } if (!p.startsWith("/")) { p = "/" + p; }
-    return "{\"log\":{\"loglevel\":\"warning\"},"
-      + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
-      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
-      + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
-      + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":\"none\"}]}]},"
-      + "\"streamSettings\":{\"network\":\"ws\",\"security\":\"tls\",\"tlsSettings\":{\"serverName\":" + JSONObject.quote(h) + ",\"pinnedPeerCertSha256\":\"" + pin + "\"},"
-      + "\"wsSettings\":{\"path\":" + JSONObject.quote(p) + ",\"headers\":{\"Host\":" + JSONObject.quote(hote != null && hote.trim().length() > 0 ? hote.trim() : h) + "}}}},"
-      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"},{\"tag\":\"dns-out\",\"protocol\":\"dns\"}],\"routing\":{\"domainStrategy\":\"IPIfNonMatch\",\"rules\":[{\"type\":\"field\",\"inboundTag\":[\"tun\"],\"port\":53,\"outboundTag\":\"dns-out\"}]}}";
-  }
-
-  public static String configKcp(String ip, String port, String uuid, String seed, String entete, String chiffrement) {
-        dnsttDomaine = null;
-    String te = (entete == null) ? "none" : entete.trim();
-    if (te.length() == 0) { te = "none"; }
-    if (te.equals("wechat-video")) { te = "wechat"; }
-    if (!te.matches("none|dns|srtp|utp|wechat|dtls|wireguard")) { throw new IllegalArgumentException("en-tete mKCP inconnu : " + te); }
-    String ch = (chiffrement == null) ? "" : chiffrement.trim();
-    if (!ch.startsWith("mlkem768x25519plus.")) { throw new IllegalArgumentException("cle de chiffrement VLESS manquante ou invalide"); }
-    String sd = (seed == null) ? "" : seed.trim();
-    StringBuilder m = new StringBuilder();
-    if (sd.length() > 0) { m.append("{\"type\":\"mkcp-legacy\",\"settings\":{\"header\":\"\",\"value\":").append(JSONObject.quote(sd)).append("}}"); }
-    if (!te.equals("none")) { if (m.length() > 0) { m.append(","); } m.append("{\"type\":\"mkcp-legacy\",\"settings\":{\"header\":").append(JSONObject.quote(te)).append(",\"value\":\"\"}}"); }
-    String fm = (m.length() == 0) ? "" : ",\"finalmask\":{\"udp\":[" + m.toString() + "]}";
-    return "{\"log\":{\"loglevel\":\"warning\"},"
-      + "\"dns\":{\"servers\":[\"tcp://1.1.1.1\",\"tcp://8.8.8.8\"]},"
-      + "\"inbounds\":[{\"tag\":\"tun\",\"protocol\":\"tun\",\"settings\":{\"name\":\"xray0\",\"MTU\":1200},\"sniffing\":{\"enabled\":true,\"destOverride\":[\"http\",\"tls\",\"quic\"]}}],"
-      + "\"outbounds\":[{\"tag\":\"proxy\",\"protocol\":\"vless\",\"settings\":{\"vnext\":[{\"address\":" + JSONObject.quote(ip)
-      + ",\"port\":" + Integer.parseInt(port.trim()) + ",\"users\":[{\"id\":" + JSONObject.quote(uuid) + ",\"encryption\":" + JSONObject.quote(ch) + "}]}]},"
-      + "\"streamSettings\":{\"network\":\"kcp\",\"kcpSettings\":{\"mtu\":1350,\"tti\":20,\"uplinkCapacity\":50,\"downlinkCapacity\":100,\"congestion\":false,\"readBufferSize\":2,\"writeBufferSize\":2}" + fm + "}},"
-      + "{\"tag\":\"direct\",\"protocol\":\"freedom\"},{\"tag\":\"dns-out\",\"protocol\":\"dns\"}],\"routing\":{\"domainStrategy\":\"IPIfNonMatch\",\"rules\":[{\"type\":\"field\",\"inboundTag\":[\"tun\"],\"port\":53,\"outboundTag\":\"dns-out\"}]}}";
   }
 
   public static String configDnstt(Context ctx, String ip, String domaine, String clePublique, String uuid, String chiffrement) {
@@ -177,7 +136,7 @@ public class XrayService extends VpnService {
                     String line;
                     while ((line = br.readLine()) != null) {
                         jlog("dnstt: " + line);
-                        if (line.contains("begin session")) { pret[0] = true; }
+                        if (line.contains("begin session")) { pret[0] = true; sessionDnstt = true; }
                     }
                 } catch (Throwable ignored) {}
             }
@@ -189,6 +148,7 @@ public class XrayService extends VpnService {
   private static void arreterDnstt() {
     try { if (dnsttProc != null) { dnsttProc.destroy(); } } catch (Throwable e) { }
     dnsttProc = null;
+    sessionDnstt = false;
   }
 
   @Override
@@ -223,7 +183,7 @@ public class XrayService extends VpnService {
       });
       ctrl.startLoop(cfg, tun.getFd()); try { int u = android.os.Process.myUid(); baseTx = Math.max(0, android.net.TrafficStats.getUidTxBytes(u)); baseRx = Math.max(0, android.net.TrafficStats.getUidRxBytes(u)); } catch (Throwable e) { baseTx = 0; baseRx = 0; }
       debut = System.currentTimeMillis();
-      etat = "connexion"; final Object cc = ctrl; new Thread(new Runnable() { public void run() { String r = "erreur:serveur injoignable (verifie chemin, SNI, certificat)"; for (int i = 0; i < 8; i++) { try { if (ctrl != cc) { return; } String testUrl = (dnsttProc != null) ? "http://gstatic.com" : "https://gstatic.com"; long d = ctrl.measureDelay(testUrl); if (d >= 0) { r = null; break; } } catch (Throwable e) { r = "erreur:" + String.valueOf(e.getMessage()); } try { Thread.sleep(1500); } catch (Throwable e) { } } if (ctrl != cc) { return; } if (r == null) { debut = System.currentTimeMillis(); etat = "connecte"; jlog("Connecte : test serveur OK"); } else if (dnsttProc != null) { etat = "connecte"; jlog("Connecte : tunnel DNS actif (latence elevee)"); } else { nettoyer(); etat = r; jlog(r); } } }).start();
+      etat = "connexion"; final Object cc = ctrl; new Thread(new Runnable() { public void run() { String r = "erreur:tunnel DNS injoignable (verifie domaine, cle publique, DNS operateur)"; for (int i = 0; i < 8; i++) { try { if (ctrl != cc) { return; } String testUrl = (dnsttProc != null) ? "http://gstatic.com" : "https://gstatic.com"; long d = ctrl.measureDelay(testUrl); if (d >= 0) { r = null; break; } } catch (Throwable e) { r = "erreur:" + String.valueOf(e.getMessage()); } try { Thread.sleep(1500); } catch (Throwable e) { } } if (ctrl != cc) { return; } if (r == null) { debut = System.currentTimeMillis(); etat = "connecte"; jlog("Connecte : test serveur OK"); } else if (sessionDnstt) { etat = "connecte"; jlog("Session DNS ouverte, internet pas encore confirme"); } else { nettoyer(); etat = r; jlog(r); } } }).start();
     } catch (Throwable e) {
       nettoyer();
       etat = "erreur:" + String.valueOf(e.getMessage()); jlog("Erreur : " + String.valueOf(e.getMessage()));
