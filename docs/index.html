@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta name="build" content="20261215-154356">
+<meta name="build" content="20261228-095027">
 <!-- BLOC : MISE-A-JOUR -->
 <script>
 (function(){
@@ -487,13 +487,7 @@ html body #accueil .entete::after{content:'';position:absolute;left:0;right:0;bo
   const SUPABASE_KEY = 'sb_publishable_tXKY7NtjUc8oN_Yh-6t6_g_OQE6OC5b';
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: 'pkce' } });
-  function normPhone(s){
-    s = s.replace(/[\s\-().]/g,'');
-    if (s.startsWith('00')) s = '+' + s.slice(2);
-    return /^\+[1-9]\d{7,14}$/.test(s) ? s : null;
-  }
   // Pays du choix de numéro : code ISO-indicatif
-  const PAYS_TEL = 'CD-243 AF-93 AL-355 DZ-213 AD-376 AO-244 AG-1268 AR-54 AM-374 AU-61 AT-43 AZ-994 BS-1242 BH-973 BD-880 BB-1246 BY-375 BE-32 BZ-501 BJ-229 BT-975 BO-591 BA-387 BW-267 BR-55 BN-673 BG-359 BF-226 BI-257 KH-855 CM-237 CA-1 CV-238 CF-236 TD-235 CL-56 CN-86 CO-57 KM-269 CG-242 CR-506 CI-225 HR-385 CU-53 CY-357 CZ-420 DK-45 DJ-253 DM-1767 DO-1809 EC-593 EG-20 SV-503 GQ-240 ER-291 EE-372 SZ-268 ET-251 FJ-679 FI-358 FR-33 GA-241 GM-220 GE-995 DE-49 GH-233 GR-30 GD-1473 GT-502 GN-224 GW-245 GY-592 HT-509 HN-504 HU-36 IS-354 IN-91 ID-62 IR-98 IQ-964 IE-353 IL-972 IT-39 JM-1876 JP-81 JO-962 KZ-7 KE-254 KI-686 KW-965 KG-996 LA-856 LV-371 LB-961 LS-266 LR-231 LY-218 LI-423 LT-370 LU-352 MG-261 MW-265 MY-60 MV-960 ML-223 MT-356 MH-692 MR-222 MU-230 MX-52 FM-691 MD-373 MC-377 MN-976 ME-382 MA-212 MZ-258 MM-95 NA-264 NR-674 NP-977 NL-31 NZ-64 NI-505 NE-227 NG-234 KP-850 MK-389 NO-47 OM-968 PK-92 PW-680 PS-970 PA-507 PG-675 PY-595 PE-51 PH-63 PL-48 PT-351 QA-974 RO-40 RU-7 RW-250 KN-1869 LC-1758 VC-1784 WS-685 SM-378 ST-239 SA-966 SN-221 RS-381 SC-248 SL-232 SG-65 SK-421 SI-386 SB-677 SO-252 ZA-27 KR-82 SS-211 ES-34 LK-94 SD-249 SR-597 SE-46 CH-41 SY-963 TW-886 TJ-992 TZ-255 TH-66 TL-670 TG-228 TO-676 TT-1868 TN-216 TR-90 TM-993 TV-688 UG-256 UA-380 AE-971 GB-44 US-1 UY-598 UZ-998 VU-678 VA-379 VE-58 VN-84 YE-967 ZM-260 ZW-263 XK-383 HK-852 MO-853 PR-1787 GP-590 MQ-596 RE-262 GF-594 NC-687 PF-689 YT-262 GL-299 FO-298 AW-297 CW-599 BM-1441 KY-1345 GI-350 JE-44 GG-44 IM-44 AI-1264 VG-1284 MS-1664 TC-1649 AS-1684 GU-1671 MP-1670 VI-1340 SX-1721 BQ-599 FK-500 SH-290 PM-508 WF-681 CK-682 NU-683 TK-690 NF-672 AX-358 SJ-47 CX-61 CC-61 MF-590 BL-590'.split(' ').map(s=>{ const p = s.split('-'); return { c:p[0], d:p[1] }; });
   const drapeauPays = c => String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
   const nomPays = c => { if(c==='CD') return 'RD Congo'; try { return new Intl.DisplayNames(['fr'],{type:'region'}).of(c) || c; } catch(e){ return c; } };
   function askPhone(){
@@ -540,12 +534,6 @@ phMaj();
   const esc = s => String(s != null ? s : '').replace(/[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  var RESEAUX=[
-  {id:'orange',nom:'Orange',couleur:'#ff7900',icone:'fa-solid fa-signal',apps:[
-    {nom:'Orange Money Client',desc:'Menu Orange Money des clients',code:'*144#'},
-    {nom:'Orange Money Agent',desc:'Menu Orange Money des agents',code:'*145#'}
-  ]}
-];
 function vpnEsc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function vpnLire(){ try{ return JSON.parse(localStorage.getItem('kc_vpn')||'{}'); }catch(e){ return {}; } }
 function vpnSauver(){
@@ -606,16 +594,6 @@ function vpnMaj(){
     var rs=$('vpn-reste'); if(rs){ rs.textContent=Math.floor(T/86400)+'d:'+Math.floor(T%86400/3600)+'h:'+Math.floor(T%3600/60)+'m:'+(T%60)+'s'; } }catch(x){}
   try{ var oc=String(AppelNatif.vpnOctets()).split(','), vu=$('vpn-up'), vd=$('vpn-down'); if(vu){ vu.textContent=vpnFmt(oc[0]); } if(vd){ vd.textContent=vpnFmt(oc[1]); } }catch(x){}
 }
-function vpnXrayOut(lien){
-  var m=String(lien||'').trim().match(/^vless:\/\/([^@]+)@([^:\/?#]+):(\d+)\/?\??([^#]*)/i);
-  if(!m){ return null; }
-  var q={};
-  m[4].split('&').forEach(function(p){ var i=p.indexOf('='); if(i>0){ q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); } });
-  var s={network:q.type||'tcp', security:q.security||'none'};
-  if(s.security==='tls'){ s.tlsSettings={serverName:q.sni||q.host||m[2], fingerprint:q.fp||'chrome', allowInsecure:q.allowInsecure==='1'}; }
-  if(s.network==='ws'){ s.wsSettings={path:q.path||'/', headers:{Host:q.host||q.sni||m[2]}}; }
-  return {tag:'proxy', protocol:'vless', settings:{vnext:[{address:m[2], port:parseInt(m[3],10), users:[{id:decodeURIComponent(m[1]), encryption:q.encryption||'none'}]}]}, streamSettings:s};
-}
 function vpnConnecter(){
   if(typeof AppelNatif==='undefined'||!AppelNatif.vpnConnecter){ toast('Disponible dans la nouvelle version de l app'); return; }
   var etat=''; try{ etat=String(AppelNatif.vpnEtat()); }catch(e){}
@@ -623,38 +601,13 @@ function vpnConnecter(){
   if((parseInt(localStorage.getItem('kc_vpn_temps')||'0',10)||0)<=0){ toast('Temps épuisé : appuie sur Ajouter Durée'); return; }
   var s=vpnLire();
   var o=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })();
-  var cle=(s&&s.ip&&s.cle)?s.cle:((o&&o.cle)?o.cle:'');
+  var perso=!!(s&&s.ip&&s.cle), src=perso?s:o, cle=(src&&src.cle)?src.cle:'';
   if(!cle){ toast('Aucun serveur configuré'); return; }
   var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
-  var src=(s&&s.ip&&s.cle)?s:o;
-  if(xr&&xr.uuid&&src&&xr.type==='kcp'){ AppelNatif.vpnConnecter('kcp|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'none')+'|'+(xr.chiffrement||'')); } else if(xr&&xr.uuid&&src){ AppelNatif.vpnConnecter('xray|'+src.ip+'|'+src.port+'|'+xr.uuid+'|'+(xr.sni||'')+'|'+(xr.chemin||'')+'|'+(xr.hote||'')+'|'+(xr.empreinte||'')); }
-  else{ toast('Config invalide : UUID manquant'); return; }
-  toast('Connexion…');
-}
-function vpnADnstt(){
-  var s=vpnLire();
-  var o=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })();
-  var cle=(s&&s.ip&&s.cle)?s.cle:((o&&o.cle)?o.cle:'');
-  if(!cle){ return false; }
-  var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
-  return !!(xr&&xr.dnstt_domaine&&xr.dnstt_clepublique);
-}
-function vpnConnecterSecours(){
-  if(typeof AppelNatif==='undefined'||!AppelNatif.vpnConnecter){ toast('Disponible dans la nouvelle version de l app'); return; }
-  var etat=''; try{ etat=String(AppelNatif.vpnEtat()); }catch(e){}
-  if(etat==='connecte'||etat==='connexion'){ AppelNatif.vpnDeconnecter(); toast('VPN déconnecté'); return; }
-  if((parseInt(localStorage.getItem('kc_vpn_temps')||'0',10)||0)<=0){ toast('Temps épuisé : appuie sur Ajouter Durée'); return; }
-  var s=vpnLire();
-  var o=window.vpnOff||(function(){ try{ return JSON.parse(localStorage.getItem('kc_vpn_off')||'null'); }catch(e){ return null; } })();
-  var cle=(s&&s.ip&&s.cle)?s.cle:((o&&o.cle)?o.cle:'');
-  if(!cle){ toast('Aucun serveur configuré'); return; }
-  var xr=null; try{ xr=JSON.parse(cle); }catch(e){}
-  var src=(s&&s.ip&&s.cle)?s:o;
-  if(!xr||!xr.uuid||!src){ toast('Config invalide : UUID manquant'); return; }
-  if(!xr.dnstt_domaine||!xr.dnstt_clepublique){ toast('Secours DNS non configuré sur ce serveur'); return; }
-  if(!xr.chiffrement){ toast('Chiffrement VLESS manquant (requis pour le secours DNS)'); return; }
-  AppelNatif.vpnConnecter('dnstt|'+src.ip+'|'+(src.port||'')+'|'+xr.uuid+'|'+(xr.seed||'')+'|'+(xr.entete||'')+'|'+xr.chiffrement+'|'+xr.dnstt_domaine+'|'+xr.dnstt_clepublique);
-  toast('Connexion de secours (DNS)… ça peut prendre jusqu’à une minute');
+  if(!xr||!xr.uuid){ toast('Config invalide : UUID manquant'); return; }
+  if(!xr.dnstt_domaine||!xr.dnstt_clepublique||!xr.chiffrement){ toast('Config DNS incomplète sur ce serveur'); return; }
+  AppelNatif.vpnConnecter('dnstt|'+src.ip+'|'+(src.port||'')+'|'+xr.uuid+'|||'+xr.chiffrement+'|'+xr.dnstt_domaine+'|'+xr.dnstt_clepublique);
+  toast('Connexion DNS… ça peut prendre jusqu’à une minute');
 }
 async function vpnAjouter(){
   var A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
@@ -768,76 +721,34 @@ function vpnOfficiel(){
         +'<div style="'+tit+'"><i class="fa-solid fa-server"></i>SERVEUR</div>'
         +champ('vo-nom','fa-tag','Nom du serveur','Ex : Serveur Goma',o.nom,'Le nom que les clients voient dans la liste.')
         +champ('vo-ip','fa-globe','Adresse','IP ou domaine',o.ip,'L’adresse de ton serveur, par exemple mon-domaine.com.')
-        +champ('vo-port','fa-plug','Port','443',o.port,'Le numéro de la porte d’entrée : 443 pour Xray avec TLS.','inputmode="numeric" ')
-      +'</div>'
-      +'<div style="'+card+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-tower-broadcast"></i>TRANSPORT</div>'
-        +'<div style="display:flex;gap:8px;--g:8px;margin-top:10px">'+voBtnT('vo-t-ws','WebSocket + TLS',x.type!=='kcp')+voBtnT('vo-t-kcp','mKCP (UDP)',x.type==='kcp')+'</div>'
-        +'<input type="hidden" id="vo-type" value="'+(x.type==='kcp'?'kcp':'ws')+'">'
-        +'<div style="'+hint+'">WebSocket + TLS passe par TCP. mKCP passe par UDP, plus rapide sur réseau instable.</div>'
+        +champ('vo-port','fa-plug','Port','53',o.port||'53','53 : le port du DNS.','inputmode="numeric" ')
       +'</div>'
       +'<div style="'+card+'">'
         +'<div style="'+tit+'"><i class="fa-solid fa-key"></i>IDENTITÉ</div>'
-        +'<div style="'+lab+'"><i class="fa-solid fa-lock" style="width:16px;text-align:center"></i>UUID</div>'
-        +'<div style="display:flex;gap:8px;--g:8px"><input id="vo-uuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="'+vpnEsc(x.uuid||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
-        +'<button onclick="voGenererUuid()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
+        +'<div style="'+lab+'">UUID</div>'
+        +'<div style="display:flex;gap:8px"><input id="vo-uuid" value="'+vpnEsc(x.uuid||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
+        +'<button onclick="voGenererUuid()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:transparent;color:#93c5fd;font-weight:700">Générer</button></div>'
         +'<div style="'+hint+'">Le même UUID doit être sur le serveur.</div>'
+        +champ('vo-chiffrement','fa-lock','Chiffrement VLESS','mlkem768x25519plus.native.0rtt...',x.chiffrement,'Clé publique (ligne encryption de xray vlessenc).')
       +'</div>'
       +'<div style="'+card+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-dharmachakra"></i>SECOURS DNS (optionnel)</div>'
-        +'<div style="'+hint+'">Chemin de secours quand le port habituel est bloqué. Passe par le DNS (port 53), plus lent. Laisse vide si non utilisé.</div>'
-        +champ('vo-dnstt-domaine','fa-globe','Domaine délégué','ex : ns.telecomrdc.site',x.dnstt_domaine,'Le nom NS délégué vers ton serveur (voir chez ton registrar).')
-        +champ('vo-dnstt-clepublique','fa-key','Clé publique dnstt','64 caractéres hexa',x.dnstt_clepublique,'Donnée par dnstt-server -gen-key sur le serveur.')
-      +'</div>'
-      +'<div id="vo-bloc-ws" style="'+card+(x.type==='kcp'?';display:none':'')+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-lock"></i>WEBSOCKET + TLS</div>'
-        +champ('vo-sni','fa-shield','SNI','mon-domaine.com',x.sni,'Nom de domaine du certificat TLS.')
-        +champ('vo-chemin','fa-route','Chemin WebSocket','/ws',x.chemin,'Doit être identique sur le serveur (ex : /ws).')
-        +champ('vo-hote','fa-heading','En-tête Host','vide = identique au SNI',x.hote,'Valeur de Host envoyée au serveur. Modifiable ici, sans recompiler.')
-        +champ('vo-empreinte','fa-fingerprint','Empreinte du certificat','64 caractéres hexa (vide = défaut)',x.empreinte,'Sur le serveur : openssl x509 -in /etc/xray/server.crt -outform DER | sha256sum')
-      +'</div>'
-      +'<div id="vo-bloc-kcp" style="'+card+(x.type==='kcp'?'':';display:none')+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-satellite-dish"></i>MKCP (UDP)</div>'
-        +'<div style="'+lab+'"><i class="fa-solid fa-key" style="width:16px;text-align:center"></i>Seed</div>'
-        +'<div style="display:flex;gap:8px;--g:8px"><input id="vo-seed" placeholder="clé du transport" value="'+vpnEsc(x.seed||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+';flex:1;min-width:0">'
-        +'<button onclick="voGenererSeed()" style="flex:none;padding:0 14px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.85rem"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button></div>'
-        +'<div style="'+hint+'">Le même seed doit être sur le serveur.</div>'
-        +'<div style="'+lab+'"><i class="fa-solid fa-mask" style="width:16px;text-align:center"></i>En-tête mKCP</div>'
-        +'<select id="vo-entete" style="'+inp+'">'+['none','dns','srtp','utp','wechat-video','dtls','wireguard'].map(function(v){ return '<option value="'+v+'"'+((x.entete||'none')===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>'
-        +'<div style="'+hint+'">Déguisement du trafic UDP. Identique sur le serveur (none = aucun).</div>'+'<div style="'+lab+'"><i class="fa-solid fa-lock" style="width:16px;text-align:center"></i>Chiffrement VLESS</div>'+'<input id="vo-chiffrement" placeholder="mlkem768x25519plus.native.0rtt..." value="'+vpnEsc(x.chiffrement||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" style="'+inp+'">'+'<div style="'+hint+'">Obligatoire en mKCP : cle publique (ligne encryption de xray vlessenc).</div>'
+        +'<div style="'+tit+'"><i class="fa-solid fa-satellite-dish"></i>TUNNEL DNS</div>'
+        +champ('vo-dnstt-domaine','fa-globe','Domaine délégué','ex : ns.telecomrdc.site',x.dnstt_domaine,'Le nom NS délégué vers ton serveur.')
+        +champ('vo-dnstt-clepublique','fa-key','Clé publique dnstt','64 caractères hexa',x.dnstt_clepublique,'La clé PUBLIQUE, jamais la privée.')
       +'</div>'
       +'<div style="'+card+'">'
-        +'<div style="'+tit+'"><i class="fa-solid fa-bolt"></i>OUTILS RAPIDES</div>'
-        +'<div style="display:flex;flex-direction:column;gap:8px;--g:8px;margin-top:10px">'
-          +'<button onclick="voCommandeServeur()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Copier la commande serveur</button>'
-          +'<button onclick="voCopierConfig()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Copier la config</button>'
-          +'<button onclick="voColler()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;font-weight:700;font-size:.9rem">Coller une config</button></div>'
-        +'<div style="'+hint+'">La commande serveur applique ces réglages sur ton serveur en un seul collage.</div>'
+        +'<div style="display:flex;flex-direction:column;gap:8px">'
+          +'<button onclick="voCopierConfig()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:transparent;color:#93c5fd;font-weight:700">Copier la config</button>'
+          +'<button onclick="voColler()" style="padding:12px;border-radius:12px;border:1px solid #3b82f6;background:transparent;color:#93c5fd;font-weight:700">Coller une config</button></div>'
       +'</div>'
       +'<button onclick="vpnOfficielValider()" style="width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:800;font-size:1.05rem;margin-bottom:10px;box-shadow:0 6px 18px rgba(37,99,235,.4)"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>'
       +'<button onclick="$(\'vpn-off\').remove()" style="width:100%;padding:14px;border:1px solid #3b82f6;border-radius:14px;background:transparent;color:#60a5fa;font-weight:700;font-size:1rem">Fermer</button></div>';
     document.body.appendChild(d);
   });
 }
-function voStyleT(on){ return on?'background:#2563eb;color:#fff':'background:transparent;color:#93c5fd'; }
-function voBtnT(id,label,on){ return '<button id="'+id+'" onclick="voTransport(\''+(id==='vo-t-kcp'?'kcp':'ws')+'\')" style="flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(on)+'">'+label+'</button>'; }
-function voTransport(t){
-  var k=(t==='kcp');
-  $('vo-type').value=k?'kcp':'ws';
-  $('vo-bloc-ws').style.display=k?'none':'';
-  $('vo-bloc-kcp').style.display=k?'':'none';
-  $('vo-t-ws').setAttribute('style','flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(!k));
-  $('vo-t-kcp').setAttribute('style','flex:1;padding:12px;border-radius:12px;font-weight:700;border:1px solid #3b82f6;'+voStyleT(k));
-}
 function voVal(id){ var e=$(id); return e?String(e.value||'').trim():''; }
 function voCollecter(){
-  return {uuid:voVal('vo-uuid'), type:(voVal('vo-type')==='kcp'?'kcp':'ws'), sni:voVal('vo-sni'), chemin:voVal('vo-chemin'), hote:voVal('vo-hote'), empreinte:voVal('vo-empreinte'), seed:voVal('vo-seed'), entete:(voVal('vo-entete')||'none'), chiffrement:voVal('vo-chiffrement'), dnstt_domaine:voVal('vo-dnstt-domaine'), dnstt_clepublique:voVal('vo-dnstt-clepublique')};
-}
-function voGenererSeed(){
-  var s='';
-  try{ var a=new Uint8Array(8); crypto.getRandomValues(a); for(var i=0;i<a.length;i++){ s+=('0'+a[i].toString(16)).slice(-2); } }catch(err){ s=Math.random().toString(16).slice(2,18); }
-  $('vo-seed').value=s;
-  toast('Seed généré : mets le même sur ton serveur');
+  return {uuid:voVal('vo-uuid'), chiffrement:voVal('vo-chiffrement'), dnstt_domaine:voVal('vo-dnstt-domaine'), dnstt_clepublique:voVal('vo-dnstt-clepublique').toLowerCase()};
 }
 function voCopier(txt,msg){
   try{ navigator.clipboard.writeText(txt).then(function(){ toast(msg); },function(){ toast('Copie impossible'); }); }
@@ -852,29 +763,20 @@ function voAppliquer(t){
   var c=d.cle; if(typeof c==='string'){ try{ c=JSON.parse(c); }catch(err){ c={}; } }
   function put(id,v){ var el=$(id); if(el&&v!==undefined&&v!==null){ el.value=v; } }
   put('vo-nom',d.nom); put('vo-ip',d.ip); put('vo-port',d.port);
-  put('vo-uuid',c.uuid); put('vo-sni',c.sni); put('vo-chemin',c.chemin); put('vo-hote',c.hote); put('vo-empreinte',c.empreinte); put('vo-seed',c.seed); put('vo-entete',c.entete||'none'); put('vo-chiffrement',c.chiffrement); put('vo-dnstt-domaine',c.dnstt_domaine); put('vo-dnstt-clepublique',c.dnstt_clepublique);
-  voTransport(c.type==='kcp'?'kcp':'ws');
+  put('vo-uuid',c.uuid); put('vo-chiffrement',c.chiffrement); put('vo-dnstt-domaine',c.dnstt_domaine); put('vo-dnstt-clepublique',c.dnstt_clepublique);
   toast('Config collée : vérifie puis Enregistre');
 }
 function voColler(){
   try{ navigator.clipboard.readText().then(voAppliquer,function(){ toast('Lecture du presse-papiers refusée'); }); }
   catch(err){ toast('Lecture du presse-papiers impossible'); }
 }
-function voCommandeServeur(){
-  var c=voCollecter(), k=(c.type==='kcp'), port=parseInt(voVal('vo-port'),10)||443, st;
-  if(!c.uuid){ toast('UUID manquant'); return; }
-  if(k){
-    if(!c.seed){ toast('Seed manquant'); return; }
-    st={network:'kcp',kcpSettings:{mtu:1350,tti:20,uplinkCapacity:50,downlinkCapacity:100,congestion:false,readBufferSize:2,writeBufferSize:2,header:{type:c.entete},seed:c.seed}};
-  } else {
-    st={network:'ws',security:'tls',tlsSettings:{certificates:[{certificateFile:'/etc/xray/server.crt',keyFile:'/etc/xray/server.key'}]},wsSettings:{path:c.chemin||'/ws'}};
-  }
-  var cfg={log:{loglevel:'info'},dns:{servers:['1.1.1.1','8.8.8.8']},inbounds:[{port:port,protocol:'vless',settings:{clients:[{id:c.uuid}],decryption:'none'},streamSettings:st}],outbounds:[{protocol:'freedom',settings:{domainStrategy:'UseIPv4'}}]};
-  var cmd="cp /usr/local/etc/xray/config.json /root/config-xray-avant.json 2>/dev/null; cat > /usr/local/etc/xray/config.json <<'EOF'\n"+JSON.stringify(cfg)+"\nEOF\nxray run -test -config /usr/local/etc/xray/config.json && systemctl restart xray && sleep 2 && systemctl is-active xray && ss -"+(k?'u':'t')+"lnp | grep ':"+port+"'";
-  voCopier(cmd,'Commande serveur copiée : colle-la sur ton serveur');
-}
 function vpnOfficielValider(){
-  vpnOfficielSauver({nom:$('vo-nom').value,ip:$('vo-ip').value,port:$('vo-port').value,cle:JSON.stringify(voCollecter())}).then(function(ok){
+  var c=voCollecter();
+  if(!/^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(c.uuid)){ toast('UUID invalide'); return; }
+  if(c.chiffrement.indexOf('mlkem768x25519plus.')!==0){ toast('Chiffrement VLESS invalide'); return; }
+  if(c.dnstt_domaine.indexOf('.')<0){ toast('Domaine DNS invalide'); return; }
+  if(!/^[0-9a-f]{64}$/.test(c.dnstt_clepublique)){ toast('Clé publique : 64 caractères hexa'); return; }
+  vpnOfficielSauver({nom:$('vo-nom').value,ip:$('vo-ip').value,port:$('vo-port').value,cle:JSON.stringify(c)}).then(function(ok){
     var f=$('vpn-off'); if(ok&&f){ f.remove(); }
   });
 }
@@ -953,7 +855,7 @@ function rendreServices(){
     +((c.annonce&&c.annonce!=='Bienvenue sur ExauchVPN')?'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;margin-bottom:6px;border-radius:20px;background:#0a1a6b;color:#fff;font-weight:600"><i class="fa-solid fa-bullhorn" style="font-size:1.5rem"></i><div>'+vpnEsc(c.annonce||'Bienvenue sur ExauchVPN')+'</div></div>':'')
     +'<div style="text-align:center;margin:18px 0 8px"><div id="vpn-bouton" onclick="vpnConnecter()" style="display:inline-flex;align-items:center;justify-content:center;width:140px;height:140px;border-radius:50%;background:#fff;color:#1d4ed8;font-size:3.2rem;border:10px solid #3b82f6;box-shadow:0 0 0 8px rgba(59,130,246,.35),0 0 30px rgba(59,130,246,.8);cursor:pointer"><i class="fa-solid fa-power-off"></i></div>'
     +'<div style="color:#8696a0;font-size:.85rem;margin-top:14px">Touche le bouton pour te connecter ou te déconnecter</div>'
-    +(vpnADnstt()?'<div onclick="vpnConnecterSecours()" style="display:inline-block;margin-top:14px;padding:10px 16px;border-radius:12px;border:1px solid #60a5fa;color:#93c5fd;font-weight:700;font-size:.85rem;cursor:pointer"><i class="fa-solid fa-satellite-dish"></i> Ça ne marche pas ? Essayer le secours DNS</div>':'')+'</div>'
+    +'</div>'
     +'<div style="display:flex;align-items:center;gap:12px;--g:12px;padding:14px;border-radius:20px;background:#111b21;border:1px solid #1f2c34;margin-bottom:12px">'
     +'<i class="fa-solid fa-stopwatch" style="font-size:2rem;color:#60a5fa"></i>'
     +'<div style="flex:1"><div style="color:#8fb0ff;font-weight:700;font-size:.85rem">Temps restant</div><div id="vpn-reste" style="color:#e9edef;font-size:1.3rem;font-weight:800">0d:0h:0m:0s</div></div>'
@@ -966,49 +868,12 @@ function rendreServices(){
     +'<div style="font-size:1.2rem;font-weight:800;color:#e9edef;margin-bottom:14px">Personnalisé : mon serveur</div>'
     +champ('vpn-nom','Nom du serveur',s.nom,'Ex : Mon serveur')
     +champ('vpn-ip','Adresse (IP ou domaine)',s.ip,'Ex : 123.45.67.89')
-    +champ('vpn-port','Port',s.port,'Ex : 51820')
+    +champ('vpn-port','Port',s.port,'Ex : 53')
     +champ('vpn-cle','Clé',s.cle,'Colle ta clé ici')
     +'<button onclick="vpnSauver()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font-weight:700;font-size:1rem;margin-bottom:10px">Enregistrer le serveur</button>'
     +'<button onclick="vpnFermer()" style="width:100%;padding:14px;border:1px solid #3b82f6;border-radius:12px;background:transparent;color:#60a5fa;font-weight:700;font-size:1rem">Fermer</button></div></div>';
   $('services-liste').innerHTML=h; vpnMaj();
 }
-function basculerReseau(id){
-  var c=$('corps-'+id), f=$('fl-'+id);
-  var ferme=c.classList.toggle('hidden');
-  f.className='fa-solid '+(ferme?'fa-chevron-down':'fa-chevron-up');
-}
-function mesCodes(id){
-  try{ return JSON.parse(localStorage.getItem('svc-'+id)||'[]'); }catch(e){ return []; }
-}
-function ajouterCode(id){
-  var z=$('ajout-'+id);
-  z.removeAttribute('onclick');
-  z.style.border='0';
-  var st='width:100%;box-sizing:border-box;background:#202c33;color:#e9edef;border:0;border-radius:10px;padding:11px;margin-bottom:8px;font-size:16px';
-  z.innerHTML='<input id="aj-nom-'+id+'" placeholder="Nom (ex : Solde)" style="'+st+'"><input id="aj-code-'+id+'" placeholder="Code (ex : *100#)" inputmode="tel" style="'+st+'"><button onclick="enregistrerCode(\''+id+'\')" style="width:100%;background:#00a884;color:#fff;border:0;border-radius:18px;padding:11px;font-weight:600">Enregistrer</button>';
-}
-function enregistrerCode(id){
-  var nom=$('aj-nom-'+id).value.replace(/[<>&"']/g,'').trim();
-  var code=$('aj-code-'+id).value.trim();
-  if(!nom){ toast('Écris un nom'); return; }
-  if(!/^\*[0-9*]+#$/.test(code)){ toast('Code invalide (ex : *100#)'); return; }
-  var l=mesCodes(id); l.push({nom:nom,code:code});
-  try{ localStorage.setItem('svc-'+id,JSON.stringify(l)); }catch(e){}
-  rendreServices();
-}
-function supprimerCode(id,i){
-  var l=mesCodes(id); l.splice(i,1);
-  try{ localStorage.setItem('svc-'+id,JSON.stringify(l)); }catch(e){}
-  rendreServices();
-}
-function composerUSSD(code){
-  window.location.href='tel:'+encodeURIComponent(code);
-}
-function copierCode(code){
-  try{ navigator.clipboard.writeText(code).then(function(){ toast('Code copié : '+code); },function(){ toast(code); }); }
-  catch(e){ toast(code); }
-}
-
   function montrer(id) {
     ['login', 'attente', 'accueil', 'services', 'chat'].forEach(x => $(x).classList.toggle('hidden', x !== id)); if (id === 'services') rendreServices();
   }
@@ -1743,19 +1608,6 @@ function voirPhoto(src, nom) {
   }
 
   let choisi = null, edition = null;
-
-  function ouvrirMenu(id) {
-    const m = msgs[id];
-    if (!m || m.supprime) return;
-    const perso = m.auteur === moi.id;
-    if (m.type !== 'texte' && !perso && !moi.is_admin) return;
-    $('menu-copier').classList.toggle('hidden', m.type !== 'texte');
-    $('menu-transf').classList.toggle('hidden', m.type !== 'texte' || String(m.contenu || '').startsWith('§'));
-    $('menu-modif').classList.toggle('hidden', !(perso && m.type === 'texte'));
-    $('menu-suppr').classList.toggle('hidden', !(perso || moi.is_admin));
-    choisi = id;
-    $('menu').classList.remove('hidden');
-  }
 
   /* DEBUT-GROUPE-MENU */
   function ouvrirMenuG(id) {
@@ -2594,8 +2446,7 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
 <!-- DEBUT-APPELS -->
 <script>
 (function(){
-  var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-  var pc = null, flux = null, appelId = null, canalA = null, minuteur = null, role = null;
+    var pc = null, flux = null, appelId = null, canalA = null, minuteur = null, role = null;
   var nomAppel = '', avId = null, debutAppel = null, tic = null, micOff = false, jeton = 0;
   function $a(i){ return document.getElementById(i); }
 
@@ -2678,14 +2529,6 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     var au = $a('appel-audio'); if (au) au.srcObject = null;
     appelId = null; role = null;
   }
-  function attendreIce(p){
-    return new Promise(function(ok){
-      if (p.iceGatheringState === 'complete') return ok();
-      var ch = function(){ if (p.iceGatheringState === 'complete'){ p.removeEventListener('icegatheringstatechange', ch); ok(); } };
-      p.addEventListener('icegatheringstatechange', ch);
-      setTimeout(ok, 5000);
-    });
-  }
   function finDistante(msg){
     nettoyer();
     message(msg, 2000);
@@ -2695,23 +2538,6 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
     nettoyer();
     if (msg) message(msg, 2500); else fermerEcran();
     if (id){ try{ await sb.from('appels').update(window.cxDur ? { etat: 'fini', reponse: { type: 'answer', duree: window.cxDur } } : { etat: 'fini' }).eq('id', id); }catch(e){} }
-  }
-
-  async function preparer(){
-    flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    pc = new RTCPeerConnection(ICE);
-    flux.getTracks().forEach(function(t){ pc.addTrack(t, flux); });
-    pc.ontrack = function(ev){
-      var au = $a('appel-audio');
-      if (!au){ au = document.createElement('audio'); au.id = 'appel-audio'; au.autoplay = true; au.setAttribute('playsinline', ''); document.body.appendChild(au); }
-      au.srcObject = ev.streams[0];
-      au.play().catch(function(){});
-    };
-    pc.onconnectionstatechange = function(){
-      if (!pc) return;
-      if (pc.connectionState === 'connected') { if (!window.cxAt) window.cxAt = Date.now(); montrerActif(); }
-      if (pc.connectionState === 'failed') raccrocher('Connexion impossible');
-    };
   }
 
   function ecoute(id){
@@ -3022,7 +2848,6 @@ if(document.hidden){ try{ ch.untrack(); }catch(e){} } else track();
 </script>
 <!-- FIN-ONGLET-APPELS -->
 
-</html>
 <!-- BLOC : CONFIG-APP -->
 <script>
 async function chargerConfig(){
@@ -3196,25 +3021,225 @@ async function chargerReglagesIA(zone){
   zone.querySelectorAll('.ia-delai').forEach(function(b){ b.onclick = function(){ sauver('ia_delai', Number(b.dataset.n)); }; });
   dessiner();
 }
-function ouvrirOutils(){
+/* DEBUT-ESPACE-AGENT */
+function eaEsc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function eaEcran(titre, idRetour){
   var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#0b141a;z-index:9999;overflow:auto;color:#e9edef';
-  function carte(id, ic, nom){
-    return '<div id="' + id + '" style="flex:1;text-align:center;padding:22px 8px;border-radius:20px;background:#111b21;border:1px solid #202c33;cursor:pointer">' +
-      '<div style="width:68px;height:68px;margin:0 auto 12px;border-radius:50%;background:#1d2b33;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#00a884"><i class="fa-solid ' + ic + '"></i></div>' +
-      '<div style="font-weight:700">' + nom + '</div></div>';
-  }
-  o.innerHTML = '<div style="display:flex;align-items:center;gap:14px;--g:14px;padding:14px 16px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.2rem;font-weight:700"><i id="ou-retour" class="fa-solid fa-arrow-left" style="cursor:pointer"></i>Outils</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;--g:12px;padding:16px">' + carte('ou-c-retrait', 'fa-wallet', 'Retrait') + carte('ou-c-notes', 'fa-note-sticky', 'Bloc-notes') + carte('ou-c-suivi', 'fa-chart-line', 'Suivi') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-epargne', 'fa-piggy-bank', 'Épargne PC') : '') + ((typeof moi!=='undefined' && moi && moi.is_supreme) ? carte('ou-c-reveil', 'fa-dumbbell', 'Réveil') : '') + '</div>';
+  o.className = 'ea';
+  o.innerHTML = '<div class="ea-tete"><button id="' + idRetour + '" class="ea-retour" aria-label="Retour"><i class="fa-solid fa-arrow-left"></i></button><span>' + titre + '</span></div><div class="ea-corps"></div>';
   document.body.appendChild(o);
-  o.querySelector('#ou-retour').onclick = function(){ o.remove(); };
-  o.querySelector('#ou-c-retrait').onclick = function(){ ouvrirRetrait(); };
-  o.querySelector('#ou-c-notes').onclick = function(){ ouvrirBlocNotes(); };
-  o.querySelector('#ou-c-suivi').onclick = function(){ ouvrirSuivi(); };
-  var ep = o.querySelector('#ou-c-epargne'); if (ep) ep.onclick = function(){ ouvrirEpargne(); };
-  var rv = o.querySelector('#ou-c-reveil'); if (rv) rv.onclick = function(){ ouvrirReveil(); };
-
+  o.querySelector('.ea-retour').onclick = function(){ o.remove(); if (o.onfermer) o.onfermer(); };
+  return o;
 }
+var EA_OPS = [
+  { id:'airtel', nom:'Airtel', c:'#e40000' }, { id:'orange', nom:'Orange', c:'#ff7900' },
+  { id:'vodacom', nom:'Vodacom', c:'#c8102e' }, { id:'africell', nom:'Africell', c:'#8e44ad' }
+];
+function eaToast(t){ var d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:90px;z-index:100003;background:#075e54;color:#fff;padding:10px 16px;border-radius:16px;text-align:center;font-size:14px'; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 2800); }
+function eaOp(id){ return EA_OPS.filter(function(x){ return x.id === id; })[0] || EA_OPS[0]; }
+function eaJour(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function eaCle(){ return 'journal_agent_' + ((typeof moi !== 'undefined' && moi && moi.id) || 'local'); }
+function eaLire(){ try { var l = JSON.parse(localStorage.getItem(eaCle()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function eaSauver(l){ try { localStorage.setItem(eaCle(), JSON.stringify(l)); return true; } catch (e) { return false; } }
+function eaMontant(n, dev){ return n.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + (dev === 'CDF' ? ' FC' : ' $'); }
+function eaTotaux(liste){
+  var t = { depot: { USD:0, CDF:0 }, retrait: { USD:0, CDF:0 }, n: liste.length };
+  liste.forEach(function(x){ if (t[x.type]) t[x.type][x.dev] = Math.round((t[x.type][x.dev] + x.m) * 100) / 100; });
+  return t;
+}
+function eaResume(t){
+  function bloc(nom, v, c, ic){
+    return '<div class="ea-stat"><div class="ea-petit"><i class="fa-solid ' + ic + '" style="color:' + c + '"></i> ' + nom + '</div><strong>' + eaMontant(v.USD, 'USD') + '</strong><strong>' + eaMontant(v.CDF, 'CDF') + '</strong></div>';
+  }
+  return '<div class="ea-duo">' + bloc('Dépôts', t.depot, '#22c55e', 'fa-arrow-down') + bloc('Retraits', t.retrait, '#ffb648', 'fa-arrow-up') + '</div>';
+}
+
+function ouvrirOutils(){
+  var o = eaEcran('Espace agent', 'ou-retour');
+  var sup = (typeof moi !== 'undefined' && moi && moi.is_supreme);
+  var outils = [
+    ['journal', 'fa-book', 'Journal', 'Dépôts et retraits', '#22c55e'],
+    ['retrait', 'fa-wallet', 'Retrait', 'Calculer les frais', '#38bdf8'],
+    ['codes', 'fa-hashtag', 'Codes USSD', 'Appeler en un geste', '#f59e0b'],
+    ['suivi', 'fa-chart-line', 'Suivi', 'Gains et pertes', '#a78bfa'],
+    ['notes', 'fa-note-sticky', 'Bloc-notes', 'Tes notes', '#f472b6']
+  ];
+  if (sup) outils.push(['epargne', 'fa-piggy-bank', 'Épargne PC', 'Objectif PC', '#34d399'], ['reveil', 'fa-dumbbell', 'Réveil', 'Pompes', '#fb7185']);
+  function dessiner(){
+    var h = new Date().getHours();
+    var auj = eaJour(new Date());
+    var t = eaTotaux(eaLire().filter(function(x){ return x.j === auj; }));
+    var nom = (typeof moi !== 'undefined' && moi && moi.nom) || '';
+    o.querySelector('.ea-corps').innerHTML =
+      '<div class="ea-carte ea-hero"><div class="ea-petit">' + (h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir') + (nom ? ', ' + eaEsc(nom) : '') + '</div>' +
+      '<div class="ea-gros">' + t.n + ' opération' + (t.n > 1 ? 's' : '') + ' aujourd’hui</div>' + eaResume(t) + '</div>' +
+      '<div class="ea-grille">' + outils.map(function(x){
+        return '<button class="ea-outil" data-o="' + x[0] + '"><i class="fa-solid ' + x[1] + '" style="color:' + x[4] + ';background:' + x[4] + '22"></i><b>' + x[2] + '</b><small>' + x[3] + '</small></button>';
+      }).join('') + '</div>';
+    o.querySelectorAll('.ea-outil').forEach(function(b){
+      b.onclick = function(){
+        var a = b.getAttribute('data-o');
+        if (a === 'journal') ouvrirJournalAgent(dessiner);
+        else if (a === 'retrait') ouvrirRetrait();
+        else if (a === 'codes') ouvrirCodes();
+        else if (a === 'suivi') ouvrirSuivi();
+        else if (a === 'notes') ouvrirBlocNotes();
+        else if (a === 'epargne') ouvrirEpargne();
+        else if (a === 'reveil') ouvrirReveil();
+      };
+    });
+  }
+  dessiner();
+}
+
+function ouvrirJournalAgent(apres){
+  var o = eaEcran('Journal des opérations', 'jr-retour');
+  o.onfermer = apres;
+  var type = 'depot', dev = 'CDF', op = 'airtel', jour = eaJour(new Date());
+  var c = o.querySelector('.ea-corps');
+  c.innerHTML =
+    '<div class="ea-carte"><div class="ea-choix" id="jr-type"></div><div class="ea-choix" id="jr-op"></div><div class="ea-choix" id="jr-dev"></div>' +
+    '<input id="jr-m" inputmode="decimal" placeholder="Montant" autocomplete="off">' +
+    '<input id="jr-tel" inputmode="numeric" placeholder="Numéro du client (facultatif)" autocomplete="off">' +
+    '<input id="jr-ref" placeholder="Référence / ID transaction (facultatif)" autocomplete="off">' +
+    '<div id="jr-err" class="ea-err"></div><button id="jr-ok" class="ea-principal">Enregistrer l’opération</button></div>' +
+    '<div class="ea-ligne"><input id="jr-date" type="date" value="' + jour + '"><button id="jr-csv" class="ea-second"><i class="fa-solid fa-file-export"></i> Exporter</button></div>' +
+    '<div id="jr-res"></div><div id="jr-liste"></div>' +
+    '<div class="ea-petit" style="text-align:center">Le journal reste sur ce téléphone. Exporte-le souvent.</div>';
+  function choix(id, options, val, fn){
+    var z = c.querySelector('#' + id);
+    z.innerHTML = options.map(function(x){ return '<button data-v="' + x[0] + '" class="' + (x[0] === val ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+    z.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ fn(b.getAttribute('data-v')); choisir(); }; });
+  }
+  function choisir(){
+    choix('jr-type', [['depot','Dépôt'],['retrait','Retrait']], type, function(v){ type = v; });
+    choix('jr-op', EA_OPS.map(function(x){ return [x.id, x.nom]; }), op, function(v){ op = v; });
+    choix('jr-dev', [['CDF','CDF'],['USD','USD']], dev, function(v){ dev = v; });
+  }
+  function lister(){
+    var l = eaLire().filter(function(x){ return x.j === jour; }).sort(function(a, b){ return b.id - a.id; });
+    c.querySelector('#jr-res').innerHTML = '<div class="ea-carte">' + eaResume(eaTotaux(l)) + '</div>';
+    c.querySelector('#jr-liste').innerHTML = l.length ? l.map(function(x){
+      var r = eaOp(x.op);
+      return '<div class="ea-item"><span class="ea-pastille" style="background:' + r.c + '">' + r.nom.charAt(0) + '</span><div><b>' + (x.type === 'depot' ? 'Dépôt' : 'Retrait') + ' · ' + eaMontant(x.m, x.dev) + '</b><small>' +
+        new Date(x.id).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' }) + (x.tel ? ' · ' + eaEsc(x.tel) : '') + (x.ref ? ' · ' + eaEsc(x.ref) : '') +
+        '</small></div><button class="ea-sup" data-id="' + x.id + '" aria-label="Supprimer"><i class="fa-solid fa-trash"></i></button></div>';
+    }).join('') : '<div class="ea-petit" style="text-align:center;padding:24px">Aucune opération ce jour.</div>';
+    c.querySelectorAll('.ea-sup').forEach(function(b){
+      b.onclick = function(){
+        if (!confirm('Supprimer cette opération ?')) return;
+        var id = +b.getAttribute('data-id');
+        eaSauver(eaLire().filter(function(x){ return x.id !== id; })); lister();
+      };
+    });
+  }
+  c.querySelector('#jr-ok').onclick = function(){
+    var err = c.querySelector('#jr-err');
+    var brut = c.querySelector('#jr-m').value.replace(/\s/g, '');
+    var tel = c.querySelector('#jr-tel').value.replace(/\s/g, '');
+    if (/^\d{1,3}([.,]\d{3})+$/.test(brut)) { err.textContent = 'Écris le montant sans séparateur de milliers (ex : 15000).'; return; }
+    if (!/^\d+([.,]\d{1,2})?$/.test(brut) || !(parseFloat(brut.replace(',', '.')) > 0)) { err.textContent = 'Montant invalide.'; return; }
+    if (tel && !/^\+?\d{9,15}$/.test(tel)) { err.textContent = 'Numéro invalide (9 à 15 chiffres).'; return; }
+    var ref = c.querySelector('#jr-ref').value.trim().slice(0, 40);
+    var l = eaLire();
+    if (ref && l.some(function(x){ return x.ref === ref && x.op === op; })) { err.textContent = 'Cette référence est déjà enregistrée : vérifie (doublon ou faux SMS).'; return; }
+    var auj = eaJour(new Date());
+    l.push({ id: Date.now(), j: auj, type: type, op: op, dev: dev, m: parseFloat(brut.replace(',', '.')), tel: tel, ref: ref });
+    if (!eaSauver(l)) { err.textContent = 'Mémoire pleine : opération NON enregistrée.'; return; }
+    err.textContent = '';
+    ['jr-m', 'jr-tel', 'jr-ref'].forEach(function(i){ c.querySelector('#' + i).value = ''; });
+    jour = auj; c.querySelector('#jr-date').value = auj; lister(); eaToast('Opération enregistrée');
+  };
+  c.querySelector('#jr-date').onchange = function(){ jour = this.value || eaJour(new Date()); lister(); };
+  c.querySelector('#jr-csv').onclick = eaExporter;
+  choisir(); lister();
+}
+
+/* Une cellule qui commence par = + - @ serait exécutée comme formule par Excel : on la neutralise. */
+function eaCellule(v){
+  var s = String(v == null ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+async function eaExporter(){
+  var l = eaLire();
+  if (!l.length) { eaToast('Rien à exporter'); return; }
+  var csv = '\ufeffDate;Heure;Type;Opérateur;Montant;Devise;Client;Référence\n' + l.map(function(x){
+    return [x.j, new Date(x.id).toLocaleTimeString('fr-FR'), x.type, eaOp(x.op).nom, String(x.m).replace('.', ','), x.dev, x.tel, x.ref].map(eaCellule).join(';');
+  }).join('\n');
+  var nom = 'journal-' + eaJour(new Date()) + '.csv';
+  try {
+    var FS = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Filesystem;
+    if (FS) {
+      await FS.writeFile({ path: 'Telecom RDC/' + nom, data: csv, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+      eaToast('Enregistré : Documents/Telecom RDC/' + nom);
+    } else {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = nom;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  } catch (e) { alert('Export impossible : ' + (e.message || e)); }
+}
+
+/* Seuls les deux codes déjà présents dans l'app sont fournis ; l'agent ajoute les autres. */
+var EA_CODES = { orange: [ { nom:'Orange Money Client', code:'*144#' }, { nom:'Orange Money Agent', code:'*145#' } ] };
+function eaCodes(id){ try { var l = JSON.parse(localStorage.getItem('svc-' + id) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function ouvrirCodes(){
+  var o = eaEcran('Codes USSD', 'cd-retour');
+  var op = 'airtel';
+  function dessiner(){
+    var fixes = EA_CODES[op] || [], perso = eaCodes(op);
+    var tous = fixes.concat(perso);
+    var c = o.querySelector('.ea-corps');
+    c.innerHTML = '<div class="ea-choix">' + EA_OPS.map(function(x){ return '<button data-op="' + x.id + '" class="' + (x.id === op ? 'on' : '') + '">' + x.nom + '</button>'; }).join('') + '</div>' +
+      (tous.length ? tous.map(function(x, i){
+        return '<div class="ea-item"><span class="ea-pastille" style="background:' + eaOp(op).c + '"><i class="fa-solid fa-hashtag"></i></span><div><b>' + eaEsc(x.nom) + '</b><small>' + eaEsc(x.code) + '</small></div>' +
+          (i >= fixes.length ? '<button class="ea-sup" data-i="' + (i - fixes.length) + '" aria-label="Supprimer"><i class="fa-solid fa-trash"></i></button>' : '') +
+          '<button class="ea-appel" data-code="' + eaEsc(x.code) + '" aria-label="Composer"><i class="fa-solid fa-phone"></i></button></div>';
+      }).join('') : '<div class="ea-petit" style="text-align:center;padding:20px">Aucun code. Ajoute ceux que tu utilises.</div>') +
+      '<div class="ea-carte"><input id="cd-nom" placeholder="Nom (ex : Solde)" maxlength="40"><input id="cd-code" placeholder="Code (ex : *100#)" inputmode="tel" maxlength="40"><div id="cd-err" class="ea-err"></div><button id="cd-ok" class="ea-principal">Ajouter le code</button></div>';
+    c.querySelectorAll('[data-op]').forEach(function(b){ b.onclick = function(){ op = b.getAttribute('data-op'); dessiner(); }; });
+    c.querySelectorAll('.ea-appel').forEach(function(b){ b.onclick = function(){ window.location.href = 'tel:' + encodeURIComponent(b.getAttribute('data-code')); }; });
+    c.querySelectorAll('.ea-sup').forEach(function(b){ b.onclick = function(){
+      if (!confirm('Supprimer ce code ?')) return;
+      var l = eaCodes(op); l.splice(+b.getAttribute('data-i'), 1);
+      localStorage.setItem('svc-' + op, JSON.stringify(l)); dessiner();
+    }; });
+    c.querySelector('#cd-ok').onclick = function(){
+      var nom = c.querySelector('#cd-nom').value.trim(), code = c.querySelector('#cd-code').value.replace(/\s/g, '');
+      if (!nom || !/^[*#][0-9*#]*#$/.test(code)) { c.querySelector('#cd-err').textContent = 'Écris un nom et un code valide (ex : *100#).'; return; }
+      var l = eaCodes(op); l.push({ nom: nom, code: code });
+      localStorage.setItem('svc-' + op, JSON.stringify(l)); dessiner();
+    };
+  }
+  dessiner();
+}
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.ea{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:#0b141a;color:#e9edef;display:flex;flex-direction:column}' +
+    '.ea-tete{display:flex;align-items:center;gap:8px;--g:8px;padding:10px 8px;background:#111b21;border-bottom:1px solid #202c33;font-size:1.15rem;font-weight:700}' +
+    '.ea-retour{background:none;color:inherit;width:44px;height:44px;padding:0}' +
+    '.ea-corps{flex:1;overflow-y:auto;padding:14px 14px 32px}' +
+    '.ea-carte{background:#111b21;border:1px solid #202c33;border-radius:16px;padding:14px;margin-bottom:12px}' +
+    '.ea-hero{background:linear-gradient(135deg,#0f2b3a,#111b21 70%);border-color:#1f4050}' +
+    '.ea-gros{font-size:1.35rem;font-weight:800;margin:4px 0 12px}' +
+    '.ea-petit{color:#8696a0;font-size:.8rem}' +
+    '.ea-duo{display:flex;gap:10px;--g:10px}.ea-stat{flex:1;min-width:0;background:#0b141a;border-radius:12px;padding:10px}.ea-stat strong{display:block;font-size:.95rem;margin-top:4px;overflow-wrap:anywhere}' +
+    '.ea-grille{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;gap:10px;--g:10px}' +
+    '.ea-outil{display:flex;flex-direction:column;align-items:flex-start;gap:6px;--g:6px;text-align:left;background:#111b21;color:#e9edef;border:1px solid #202c33;border-radius:16px;padding:14px}' +
+    '.ea-outil i{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.15rem}.ea-outil small{color:#8696a0;font-weight:400;font-size:.75rem}' +
+    '.ea-outil:active{transform:scale(.97)}' +
+    '.ea-choix{display:flex;gap:6px;--g:6px;margin-bottom:10px}.ea-choix button{flex:1;min-width:0;padding:10px 2px;font-size:.85rem;background:#202c33;color:#e9edef}.ea-choix button.on{background:#00a884;color:#06130f}' +
+    '.ea input{width:100%;box-sizing:border-box;margin-bottom:8px}' +
+    '.ea-principal{width:100%;background:#00a884;color:#06130f}.ea-second{background:#202c33;color:#e9edef;white-space:nowrap}' +
+    '.ea-ligne{display:flex;gap:8px;--g:8px;align-items:flex-start;margin-bottom:12px}.ea-ligne input{margin:0;color-scheme:dark}' +
+    '.ea-err{color:#f87171;font-size:.85rem;min-height:18px;margin-bottom:6px}' +
+    '.ea-item{display:flex;align-items:center;gap:10px;--g:10px;padding:10px 0;border-bottom:1px solid #202c33;margin-bottom:4px}.ea-item div{flex:1;min-width:0}.ea-item small{display:block;color:#8696a0;overflow-wrap:anywhere}' +
+    '.ea-pastille{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none}' +
+    '.ea-sup,.ea-appel{width:42px;height:42px;padding:0;border-radius:50%;flex:none;background:#202c33;color:#8696a0}.ea-appel{background:#00a884;color:#06130f}';
+  document.head.appendChild(st);
+})();
+/* FIN-ESPACE-AGENT */
 function chargerPoseLib(cb){
   if (window.poseDetection) { cb(); return; }
   var s1 = document.createElement('script');
@@ -3226,13 +3251,6 @@ function chargerPoseLib(cb){
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
-}
-function rvAngle(A,B,C){
-  var v1x=A.x-B.x, v1y=A.y-B.y, v2x=C.x-B.x, v2y=C.y-B.y;
-  var n1=Math.sqrt(v1x*v1x+v1y*v1y), n2=Math.sqrt(v2x*v2x+v2y*v2y);
-  if (n1===0||n2===0) return null;
-  var cos = Math.max(-1, Math.min(1, (v1x*v2x+v1y*v2y)/(n1*n2)));
-  return Math.acos(cos) * 180/Math.PI;
 }
 function rvPt(kps, nom){ for (var i=0;i<kps.length;i++) if (kps[i].name===nom) return kps[i]; return null; }
 function ouvrirReveil(){
@@ -4283,36 +4301,6 @@ function ouvrirRetrait(){
   calculer();
 }
 
-function ouvrirReglages(){
-  var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#111b21;z-index:9999;display:flex;flex-direction:column;justify-content:center;padding:24px;gap:12px;--g:12px;color:#fff';
-  o.innerHTML = '<h2>Réglages de l\'app</h2>' +
-    '<label>Nom de l\'app</label><input id="rg-nom" type="text" style="padding:12px;font-size:16px;border-radius:8px;border:0">' +
-    '<label>Logo (image carrée de préférence)</label>' +
-    '<div style="display:flex;align-items:center;gap:12px;--g:12px"><img id="rg-apercu" style="width:64px;height:64px;border-radius:12px;object-fit:cover;background:#2a3942"><input id="rg-fichier" type="file" accept="image/*"></div>' +
-    '<div id="rg-err" style="color:#ff6b6b"></div>' +
-    '<button id="rg-ok" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#00a884;color:#fff">Enregistrer</button>' +
-    '<button id="rg-non" style="padding:12px;font-size:16px;border:0;border-radius:8px;background:#2a3942;color:#fff">Annuler</button>';
-  document.body.appendChild(o);
-  var nom = o.querySelector('#rg-nom'), ap = o.querySelector('#rg-apercu'), fi = o.querySelector('#rg-fichier'), err = o.querySelector('#rg-err');
-  nom.value = $('titre-app').textContent;
-  var lg = $('logo-app'); if(!lg.classList.contains('hidden')) ap.src = lg.src;
-  var nouveau = null;
-  fi.onchange = async function(){
-    if(!fi.files[0]) return;
-    try{ nouveau = await logoEnDataUrl(fi.files[0], 192); ap.src = nouveau; }catch(e){ err.textContent = 'Image illisible.'; }
-  };
-  o.querySelector('#rg-non').onclick = function(){ o.remove(); };
-  o.querySelector('#rg-ok').onclick = async function(){
-    var n = nom.value.trim();
-    if(!n){ err.textContent = 'Le nom ne peut pas être vide.'; return; }
-    var m = { app_name: n }; if(nouveau) m.app_logo = nouveau;
-    var r = await sb.from('config').update(m).eq('id',1).select();
-    if(r.error){ err.textContent = 'Erreur : ' + r.error.message; return; }
-    if(!r.data || !r.data.length){ err.textContent = 'Refusé : réservé à l\'admin (ou table config absente).'; return; }
-    o.remove(); chargerConfig();
-  };
-}
 window.addEventListener('load', chargerConfig);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) chargerConfig(); });
 
@@ -4526,10 +4514,7 @@ afficherMedia = async function(m){
 <!-- BLOC : NOTIFICATIONS -->
 <script>
 async function initPush(){
-  var d = document.createElement('div');
-  d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#000;color:#0f0;font:11px monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';
-  /* diag masque */
-  function log(s){ d.textContent += s + '\n'; }
+  function log(s){ console.debug('push:', s); }
   try{
     log('Capacitor: ' + (!!window.Capacitor));
     log('natif: ' + (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
@@ -5212,6 +5197,12 @@ deconnexion = async function(){
 if (natif() && Capacitor.Plugins && Capacitor.Plugins.App) {
   Capacitor.Plugins.App.addListener('backButton', () => {
     var pe=document.getElementById('panneau-emoji'); if (pe) { pe.remove(); return; }
+    if (window.fermerGrandGraphique) return window.fermerGrandGraphique();
+    const retours = document.querySelectorAll('[id$="-retour"]');
+    if (retours.length) return retours[retours.length - 1].click();
+    for (const id of ['transf', 'nvgroupe', 'infosgroupe'])
+      if (!$(id).classList.contains('hidden')) return $(id).classList.add('hidden');
+    if (!$('services').classList.contains('hidden')) return retourAccueil();
     if (!$('prive').classList.contains('hidden')) return fermerPrive();
     const tel = $('ov-tel'); if (tel) return $('phback').click();
     if ($('ov-visage')) return $('vback').click();
@@ -5249,20 +5240,6 @@ async function chargerModeles(){
 async function visageEnregistre(){
   const r = await sb.rpc('mon_visage_ok');
   return r.data === true;
-}
-function versCanvas(file){
-  return new Promise((ok, ko) => {
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, 640 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(img.src); ok(c);
-    };
-    img.onerror = () => ko(new Error('Photo illisible.'));
-    img.src = URL.createObjectURL(file);
-  });
 }
 function askVisage(){
   return new Promise(resolve => {
@@ -6807,3 +6784,5 @@ setTimeout(ecrireVu,5000);
 })();
 
 </script>
+</body>
+</html>
